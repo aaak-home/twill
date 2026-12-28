@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '../lib/cn'
 
 const cardVariants = cva(
-  'block border border-border bg-white/2 font-body text-muted no-underline shadow-[rgba(0,0,0,0.2)_0_0_0_1px]',
+  'block border border-border bg-card font-body text-muted no-underline shadow-edge',
   {
     variants: {
       size: {
@@ -14,7 +14,7 @@ const cardVariants = cva(
       },
       subtle: { true: 'border-border-soft', false: '' },
       interactive: {
-        true: 'focus-ring transition-colors hover:bg-white/5 motion-reduce:transition-none',
+        true: 'focus-ring transition-colors hover:bg-tint/5 motion-reduce:transition-none',
         false: '',
       },
     },

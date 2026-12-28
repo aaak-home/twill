@@ -29,7 +29,7 @@ export function StatTile({ label, value, delta, trend, className, ...props }: St
   return (
     <div
       {...props}
-      className={cn('rounded-md border border-border bg-white/2 p-6 font-body', className)}
+      className={cn('rounded-md border border-border bg-card p-6 font-body', className)}
     >
       <div className="text-caption font-ui text-muted">{label}</div>
       <div className="mt-2 text-2xl font-strong text-fg">{value}</div>

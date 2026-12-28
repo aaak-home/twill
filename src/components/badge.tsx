@@ -48,7 +48,7 @@ export function Badge({
           'min-h-[22px] gap-[5px] rounded-pill border border-pill-border px-2.5 text-label text-fg-2',
         variant === 'neutral' && icon && 'pl-[5px]',
         variant === 'subtle' &&
-          'gap-1 rounded-micro border border-border-soft bg-white/5 px-2 text-tiny text-fg',
+          'gap-1 rounded-micro border border-border-soft bg-tint/5 px-2 text-tiny text-fg',
         variant === 'subtle' && icon && 'pl-0.5',
         className,
       )}
