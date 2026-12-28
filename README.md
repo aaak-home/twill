@@ -95,8 +95,7 @@ designed here from its tokens and brand book.
 `src/styles/theme.css` is a hand copy of the system's `tokens.json`, plus values that only its brand
 book states. Update it when the tokens change.
 
-The design system has no light theme yet, only a few light neutrals in its brand book. The light
-theme uses those. Its text, status, hover and overlay colours were chosen here for contrast.
+Both themes are in the design system, with the same colour values as here.
 
 ## Develop
 
