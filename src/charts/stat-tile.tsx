@@ -18,12 +18,14 @@ export interface StatTileProps extends Omit<ComponentProps<'div'>, 'children'> {
     /** Set when a decrease is the good outcome. */
     lowerIsBetter?: boolean
   }
+  /** What the figure covers, such as "40 of 50 repositories" or "Target 75%". */
+  hint?: ReactNode
   /** Recent values, drawn as a small line. Decorative: put the message in `delta`. */
   trend?: readonly number[]
 }
 
 /** One headline number, with an optional change and trend. */
-export function StatTile({ label, value, delta, trend, className, ...props }: StatTileProps) {
+export function StatTile({ label, value, delta, hint, trend, className, ...props }: StatTileProps) {
   const direction = Math.sign(delta?.amount ?? 0)
   const outcome = delta?.lowerIsBetter ? -direction : direction
   return (
@@ -51,6 +53,7 @@ export function StatTile({ label, value, delta, trend, className, ...props }: St
           <span className="text-muted">{delta.period}</span>
         </div>
       ) : null}
+      {hint ? <div className="mt-1 text-caption text-muted">{hint}</div> : null}
       {trend && trend.length > 1 ? (
         <div aria-hidden="true" className="mt-4 h-8">
           <ResponsiveContainer width="100%" height="100%">

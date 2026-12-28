@@ -16,6 +16,8 @@ export const buttonVariants = cva(
       variant: {
         ghost:
           'rounded-sm border-ghost-border bg-card px-4 py-2 text-ghost-fg not-disabled:hover:bg-tint/5',
+        danger:
+          'rounded-sm border-ghost-border px-4 py-2 text-danger-text not-disabled:hover:border-danger-text',
         subtle:
           'min-h-6 rounded-sm bg-tint/4 px-1.5 text-fg-2 not-disabled:hover:bg-tint/5 not-disabled:hover:text-fg',
         primary:

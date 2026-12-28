@@ -12,7 +12,7 @@ const twMerge = extendTailwindMerge({
       shadow: ['ring', 'raised', 'dialog', 'focus', 'subtle', 'elevated', 'edge'],
       container: ['page'],
       ease: ['standard', 'enter', 'exit'],
-      animate: ['enter', 'exit', 'fade-in', 'fade-out'],
+      animate: ['enter', 'exit', 'fade-in', 'fade-out', 'slide-in', 'slide-out', 'live'],
     },
   },
 })

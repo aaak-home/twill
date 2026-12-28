@@ -35,8 +35,14 @@ export interface ChartProps {
 const defaultFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 export const formatNumber = (value: number) => defaultFormat.format(value)
 
+/** A series that marks a level to compare with. It is grey and dashed. */
+export interface FrameSeries extends ChartSeries {
+  reference?: boolean
+}
+
 /** Colours are never cycled: a seventh series is grey, which shows it needs grouping. */
-export function seriesColor(series: ChartSeries, position: number): string {
+export function seriesColor(series: FrameSeries, position: number): string {
+  if (series.reference) return 'var(--color-muted)'
   const slot = series.color ?? position + 1
   return slot <= 6 ? `var(--color-chart-${slot})` : 'var(--color-muted)'
 }
@@ -52,7 +58,8 @@ export const gridProps = { vertical: false, stroke: 'var(--color-border)' } as c
 
 export const plotMargin = { top: 8, right: 8, bottom: 0, left: 0 } as const
 
-interface ChartFrameProps extends ChartProps {
+interface ChartFrameProps extends Omit<ChartProps, 'series'> {
+  series: readonly FrameSeries[]
   /** Shape of the legend key, matching the marks. */
   mark: 'line' | 'bar'
   children: ReactNode
@@ -94,8 +101,14 @@ export function ChartFrame({
             <li key={item.key} className="flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className={mark === 'line' ? 'h-0.5 w-3 rounded-pill' : 'size-2 rounded-micro'}
-                style={{ backgroundColor: seriesColor(item, position) }}
+                className={
+                  item.reference
+                    ? 'w-3 border-t border-dashed'
+                    : mark === 'line'
+                      ? 'h-0.5 w-3 rounded-pill bg-current'
+                      : 'size-2 rounded-micro bg-current'
+                }
+                style={{ color: seriesColor(item, position) }}
               />
               {item.label}
             </li>

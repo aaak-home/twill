@@ -1,6 +1,6 @@
 {
   "name": "@aaak-home/twill",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "twill design system: React components built on Tailwind CSS and Radix UI.",
   "license": "Apache-2.0",
   "repository": {
@@ -23,6 +23,10 @@
     "./charts": {
       "types": "./dist/charts.d.ts",
       "default": "./dist/charts.js"
+    },
+    "./factory": {
+      "types": "./dist/factory.d.ts",
+      "default": "./dist/factory.js"
     },
     "./nuqs": {
       "types": "./dist/nuqs.d.ts",

@@ -1,5 +1,6 @@
 export * from './query-filter-pills'
 export * from './query-search-input'
+export * from './query-segmented-control'
 export * from './query-select'
 export * from './query-tabs'
 export type { QueryOptions } from './query-options'

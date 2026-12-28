@@ -1,5 +1,7 @@
 export * from './area-chart'
 export * from './bar-chart'
 export * from './line-chart'
+export * from './radar-chart'
 export * from './stat-tile'
+export * from './waffle-chart'
 export type { ChartDatum, ChartProps, ChartSeries } from './chart-frame'

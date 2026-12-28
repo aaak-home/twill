@@ -169,6 +169,26 @@
   --animate-fade-in: twill-fade-in 200ms var(--ease-standard);
   --animate-fade-out: twill-fade-out 150ms var(--ease-exit) forwards;
 
+  --animate-slide-in: twill-slide-in 200ms var(--ease-standard);
+  --animate-slide-out: twill-slide-out 150ms var(--ease-exit) forwards;
+  /* Work in progress. Always pair it with motion-reduce:animate-none. */
+  --animate-live: twill-live 2s ease-in-out infinite;
+
+  @keyframes twill-slide-in {
+    from {
+      translate: 100%;
+    }
+  }
+  @keyframes twill-slide-out {
+    to {
+      translate: 100%;
+    }
+  }
+  @keyframes twill-live {
+    50% {
+      opacity: 0.4;
+    }
+  }
   @keyframes twill-enter {
     from {
       opacity: 0;
