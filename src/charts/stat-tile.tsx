@@ -1,0 +1,77 @@
+import type { ComponentProps, ReactNode } from 'react'
+import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
+
+import { cn } from '../lib/cn'
+import { Glyph } from '../lib/glyph'
+
+export interface StatTileProps extends Omit<ComponentProps<'div'>, 'children'> {
+  label: string
+  /** The formatted figure, such as "12.9K". */
+  value: ReactNode
+  delta?: {
+    /** Signed change. Its sign sets the arrow. */
+    amount: number
+    /** The formatted change, such as "+4.2%". */
+    text: string
+    /** What it is compared with, such as "vs last month". */
+    period: string
+    /** Set when a decrease is the good outcome. */
+    lowerIsBetter?: boolean
+  }
+  /** Recent values, drawn as a small line. Decorative: put the message in `delta`. */
+  trend?: readonly number[]
+}
+
+/** One headline number, with an optional change and trend. */
+export function StatTile({ label, value, delta, trend, className, ...props }: StatTileProps) {
+  const direction = Math.sign(delta?.amount ?? 0)
+  const outcome = delta?.lowerIsBetter ? -direction : direction
+  return (
+    <div
+      {...props}
+      className={cn('rounded-md border border-border bg-white/2 p-6 font-body', className)}
+    >
+      <div className="text-caption font-ui text-muted">{label}</div>
+      <div className="mt-2 text-2xl font-strong text-fg">{value}</div>
+      {delta ? (
+        <div className="mt-3 flex flex-wrap items-center gap-1 text-caption">
+          <span
+            className={cn(
+              'inline-flex items-center gap-0.5 font-ui',
+              outcome > 0 && 'text-success-text',
+              outcome < 0 && 'text-danger-text',
+              outcome === 0 && 'text-fg-2',
+            )}
+          >
+            {direction === 0 ? null : (
+              <Glyph name={direction > 0 ? 'up' : 'down'} className="size-3" />
+            )}
+            {delta.text}
+          </span>
+          <span className="text-muted">{delta.period}</span>
+        </div>
+      ) : null}
+      {trend && trend.length > 1 ? (
+        <div aria-hidden="true" className="mt-4 h-8">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart
+              data={trend.map((point) => ({ point }))}
+              margin={{ top: 2, right: 2, bottom: 2, left: 2 }}
+              accessibilityLayer={false}
+            >
+              <YAxis hide domain={['dataMin', 'dataMax']} />
+              <Line
+                dataKey="point"
+                stroke="var(--color-chart-1)"
+                strokeWidth={2}
+                dot={false}
+                activeDot={false}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      ) : null}
+    </div>
+  )
+}

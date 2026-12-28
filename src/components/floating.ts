@@ -1,0 +1,12 @@
+/** Shared surface of menus, popovers and select lists. */
+export const floatingClasses = [
+  'z-50 rounded-md border border-border bg-surface font-body shadow-raised outline-none',
+  'data-[state=closed]:animate-exit data-[state=open]:animate-enter motion-reduce:animate-none!',
+].join(' ')
+
+/** Shared row of menus and select lists. Radix marks the active row with data-highlighted. */
+export const menuItemClasses = [
+  'relative flex min-h-7 cursor-default items-center gap-2 rounded-sm px-2 py-1 outline-none select-none',
+  'text-caption font-ui text-fg-2 data-highlighted:bg-white/8 data-highlighted:text-fg',
+  'data-disabled:text-meta',
+].join(' ')

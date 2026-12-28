@@ -1,0 +1,180 @@
+/* twill tokens as Tailwind theme variables.
+   Names and values follow the twill design system's tokens.json. Spacing is not repeated here:
+   the system's space-1 to space-12 equal Tailwind's default 4px scale (p-1 to p-12). */
+@theme static {
+  /* Colour */
+  --color-bg: #08090a;
+  --color-surface: #191a1b;
+  --color-surface-warm: #191a1b;
+  --color-fg: #f7f8f8;
+  --color-fg-2: #d0d6e0;
+  --color-muted: #8a8f98;
+  /* Below 4.5:1 on bg and surface. Disabled states and decoration only. */
+  --color-meta: #62666d;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-soft: rgba(255, 255, 255, 0.05);
+  --color-accent: #5e6ad2;
+  --color-accent-on: #ffffff;
+  /* Label this fill in bg: accent-on is only 2.87:1 here. */
+  --color-accent-hover: #828fff;
+  --color-accent-active: #4752c4;
+  --color-accent-text: #6f7de6;
+  --color-success: #27a644;
+  --color-success-on: #111111;
+  --color-success-text: #27a644;
+  --color-warn: #eab308;
+  --color-warn-on: #111111;
+  --color-warn-text: #eab308;
+  --color-danger: #dc2626;
+  --color-danger-on: #ffffff;
+  --color-danger-text: #dd5b51;
+
+  /* Colours the brand book states in prose, without a token */
+  --color-panel: #0f1011;
+  --color-emerald: #10b981;
+  --color-overlay: rgba(0, 0, 0, 0.85);
+  --color-ghost-fg: #e2e4e7;
+  --color-ghost-border: rgb(36, 40, 44);
+  --color-pill-border: rgb(35, 37, 42);
+
+  /* Charts. Use the series colours in order, never cycled. */
+  --color-chart-1: #5e6ad2;
+  --color-chart-2: #b35d00;
+  --color-chart-3: #ad4c9b;
+  --color-chart-4: #618500;
+  --color-chart-5: #008bb0;
+  --color-chart-6: #c2464e;
+  --color-chart-seq-1: #161a2b;
+  --color-chart-seq-2: #272d51;
+  --color-chart-seq-3: #38417a;
+  --color-chart-seq-4: #4b55a5;
+  --color-chart-seq-5: #5e6ad2;
+  --color-chart-pos: #27a644;
+  --color-chart-neg: #dc2626;
+  --color-chart-axis: #8a8f98;
+
+  /* Type */
+  --font-display:
+    'Inter Variable', 'InterVariable', 'Inter', 'SF Pro Display', -apple-system, system-ui,
+    'Segoe UI', Roboto, sans-serif;
+  --font-display--font-feature-settings: 'cv01', 'ss03';
+  --font-body:
+    'Inter Variable', 'InterVariable', 'Inter', 'SF Pro Display', -apple-system, system-ui,
+    'Segoe UI', Roboto, sans-serif;
+  --font-body--font-feature-settings: 'cv01', 'ss03';
+  --font-mono: 'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.5;
+  --text-base: 16px;
+  --text-base--line-height: 1.5;
+  --text-lg: 18px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 24px;
+  --text-xl--line-height: 1;
+  --text-xl--letter-spacing: -0.022em;
+  --text-2xl: 32px;
+  --text-2xl--line-height: 1;
+  --text-2xl--letter-spacing: -0.022em;
+  --text-3xl: 48px;
+  --text-3xl--line-height: 1;
+  --text-3xl--letter-spacing: -0.022em;
+  --text-4xl: 72px;
+  --text-4xl--line-height: 1;
+  --text-4xl--letter-spacing: -0.022em;
+
+  /* Component text roles from the brand book's hierarchy table */
+  --text-tiny: 10px;
+  --text-tiny--line-height: 1.5;
+  --text-tiny--letter-spacing: -0.15px;
+  --text-label: 12px;
+  --text-label--line-height: 1.4;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: -0.13px;
+  --text-small: 15px;
+  --text-small--line-height: 1.6;
+  --text-small--letter-spacing: -0.165px;
+  --text-title: 20px;
+  --text-title--line-height: 1.33;
+  --text-title--letter-spacing: -0.24px;
+
+  --font-weight-ui: 510;
+  --font-weight-strong: 590;
+
+  /* Radius */
+  --radius-micro: 2px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-panel: 22px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-ring: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-raised: rgba(0, 0, 0, 0.4) 0px 2px 4px, 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-dialog:
+    rgba(0, 0, 0, 0) 0px 8px 2px, rgba(0, 0, 0, 0.01) 0px 5px 2px, rgba(0, 0, 0, 0.04) 0px 3px 2px,
+    rgba(0, 0, 0, 0.07) 0px 1px 1px, rgba(0, 0, 0, 0.08) 0px 0px 1px;
+  --shadow-focus: 0 0 0 2px rgba(94, 106, 210, 0.7), 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  /* Layout */
+  --container-page: 1200px;
+
+  /* Motion */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.34, 1.12, 0.64, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --animate-enter: twill-enter 200ms var(--ease-enter);
+  --animate-exit: twill-exit 150ms var(--ease-exit) forwards;
+  --animate-fade-in: twill-fade-in 200ms var(--ease-standard);
+  --animate-fade-out: twill-fade-out 150ms var(--ease-exit) forwards;
+
+  @keyframes twill-enter {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes twill-exit {
+    to {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes twill-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes twill-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
+/* The system's focus-ring shadow is below 3:1 by itself, so it is always paired with an outline. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-hover);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus);
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg-2);
+    font-family: var(--font-body);
+    font-feature-settings: var(--font-body--font-feature-settings);
+  }
+}

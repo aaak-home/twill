@@ -1,0 +1,7 @@
+/* Built into dist/styles/styles.css: the complete stylesheet for apps without Tailwind. */
+@import 'tailwindcss' source(none);
+@import './theme.css';
+@source "../components/**/*.tsx";
+@source "../charts/**/*.tsx";
+@source "../nuqs/**/*.tsx";
+@source not "../**/*.stories.tsx";

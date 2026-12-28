@@ -1,0 +1,108 @@
+{
+  "name": "@aaak-home/twill",
+  "version": "0.1.0",
+  "description": "twill design system: React components built on Tailwind CSS and Radix UI.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aaak-home/twill.git"
+  },
+  "files": [
+    "dist",
+    "oxlint-config.json"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./nuqs": {
+      "types": "./dist/nuqs.d.ts",
+      "default": "./dist/nuqs.js"
+    },
+    "./tailwind.css": "./dist/styles/tailwind.css",
+    "./styles.css": "./dist/styles/styles.css",
+    "./fonts.css": "./dist/styles/fonts.css",
+    "./oxlint-config.json": "./oxlint-config.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "tsdown && pnpm build:css",
+    "build:css": "mkdir -p dist/styles && cp src/styles/theme.css src/styles/tailwind.css src/styles/fonts.css dist/styles/ && tailwindcss -i src/styles/styles.css -o dist/styles/styles.css --minify",
+    "build:storybook": "storybook build",
+    "typecheck": "tsc",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "prepack": "pnpm build && publint"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "inter-ui": "^4.1.1",
+    "radix-ui": "^1.10.1",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.1.2",
+    "@storybook/addon-docs": "^11.1.2",
+    "@storybook/addon-vitest": "^11.1.2",
+    "@storybook/react-vite": "^11.1.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "nuqs": "^2.10.3",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "playwright": "1.63.0",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "recharts": "^3.11.3",
+    "storybook": "^11.1.2",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "^0.23.13",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "nuqs": "^2.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "nuqs": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.28.0"
+}
