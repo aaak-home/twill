@@ -2,7 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { NuqsTestingAdapter, type OnUrlUpdateFunction } from 'nuqs/adapters/testing'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 
-import { QueryFilterPills, QuerySearchInput, QuerySelect, QueryTabs } from './index'
+import {
+  QueryFilterPills,
+  QuerySearchInput,
+  QuerySegmentedControl,
+  QuerySelect,
+  QueryTabs,
+} from './index'
 
 interface ExampleProps {
   searchParams: string
@@ -29,6 +35,15 @@ function Example({ searchParams, onUrlUpdate }: ExampleProps) {
           options={[
             { value: 'newest', label: 'Newest' },
             { value: 'priority', label: 'Priority' },
+          ]}
+        />
+        <QuerySegmentedControl
+          param="view"
+          label="Layout"
+          defaultValue="floor"
+          options={[
+            { value: 'floor', label: 'Floor' },
+            { value: 'table', label: 'Table' },
           ]}
         />
         <QueryTabs
@@ -70,6 +85,10 @@ export const Default: Story = {
     await userEvent.click(await screen.findByRole('option', { name: 'Priority' }))
     await waitFor(() => expect(query()).toContain('sort=priority'))
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull())
+    await userEvent.click(canvas.getByRole('radio', { name: 'Table' }))
+    await waitFor(() => expect(query()).toContain('view=table'))
+    await userEvent.click(canvas.getByRole('radio', { name: 'Floor' }))
+    await waitFor(() => expect(query()).not.toContain('view='))
   },
 }
 

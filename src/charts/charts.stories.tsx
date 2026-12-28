@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, fn, userEvent, waitFor } from 'storybook/test'
 
-import { AreaChart, BarChart, LineChart, StatTile } from './index'
+import { AreaChart, BarChart, LineChart, RadarChart, StatTile, WaffleChart } from './index'
 
 const data = [
   { month: 'Jan', opened: 42, closed: 30, reopened: 4 },
@@ -62,6 +62,84 @@ export const Area: Story = {
 export const GroupedBars: Story = { render: (args) => <BarChart {...args} /> }
 export const StackedBars: Story = { render: (args) => <BarChart {...args} stacked /> }
 
+export const HorizontalStackedBars: Story = {
+  args: {
+    title: 'How changes were merged',
+    description: 'Sample data, share of merged changes',
+    index: 'factory',
+    data: [
+      { factory: 'billing-api', auto: 78, guarded: 17, human: 5 },
+      { factory: 'core-platform', auto: 68, guarded: 24, human: 8 },
+      { factory: 'web-portal', auto: 59, guarded: 28, human: 13 },
+    ],
+    series: [
+      { key: 'auto', label: 'No human touch' },
+      { key: 'guarded', label: 'Self-repaired' },
+      { key: 'human', label: 'Needed a person' },
+    ],
+    formatValue: (value) => `${value}%`,
+  },
+  render: (args) => <BarChart {...args} stacked horizontal />,
+}
+
+export const Radar: Story = {
+  args: {
+    title: 'Readiness by pillar',
+    index: 'pillar',
+    data: [
+      { pillar: 'Style', level: 5 },
+      { pillar: 'Build', level: 4 },
+      { pillar: 'Testing', level: 2 },
+      { pillar: 'Docs', level: 4 },
+      { pillar: 'Environment', level: 3 },
+      { pillar: 'Code quality', level: 4 },
+      { pillar: 'Observability', level: 1 },
+      { pillar: 'Security', level: 4 },
+    ],
+    series: [{ key: 'level', label: 'billing-api' }],
+  },
+  render: (args) => (
+    <RadarChart {...args} max={5} references={[{ label: 'Level 3 floor', value: 3 }]} />
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('.recharts-radar')).toHaveLength(2))
+    const toggle = canvas.getByRole('button', { name: 'Table' })
+    await userEvent.click(toggle)
+    await expect(canvas.getByRole('row', { name: 'Testing 2 3' })).toBeVisible()
+    await userEvent.click(toggle)
+  },
+}
+
+const onSelectRepository = fn()
+
+export const Waffle: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <WaffleChart
+        title="Repositories at level 3 or above"
+        items={Array.from({ length: 50 }, (_, position) => ({
+          id: `repo-${position + 1}`,
+          label: `repo-${position + 1}`,
+          detail: position < 40 ? 'Level 3' : 'Level 2',
+          included: position < 40,
+        }))}
+        includedLabel="Level 3 or above"
+        excludedLabel="Below level 3"
+        onSelect={onSelectRepository}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('40 / 50')).toBeVisible()
+    await userEvent.tab()
+    await userEvent.keyboard('{ArrowDown}{ArrowRight}')
+    await expect(canvas.getByRole('button', { name: /^repo-12,/ })).toHaveFocus()
+    await expect(canvas.getByText('repo-12, Level 3')).toBeVisible()
+    await userEvent.keyboard('{Enter}')
+    await expect(onSelectRepository).toHaveBeenCalledWith('repo-12')
+  },
+}
+
 export const StatTiles: Story = {
   render: () => (
     <div className="grid grid-cols-2 gap-4">
@@ -74,6 +152,7 @@ export const StatTiles: Story = {
       <StatTile
         label="Median response"
         value="3.1 h"
+        hint="Target 4 h"
         delta={{ amount: 12, text: '+12%', period: 'vs last month', lowerIsBetter: true }}
       />
     </div>

@@ -69,14 +69,20 @@ needs Tailwind's `dark:`. Where it does, `dark:` follows `data-theme` too. For t
 ```tsx
 import { Button, Card } from '@aaak-home/twill'
 import { LineChart } from '@aaak-home/twill/charts'
+import { FlowBoard, RunCard } from '@aaak-home/twill/factory'
 import { QueryTabs } from '@aaak-home/twill/nuqs'
 ```
 
-| Import    | Components                                                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`       | `Badge` `Button` `Card` `Checkbox` `Dialog` `DropdownMenu` `IconButton` `NavBar` `Popover` `Screenshot` `SearchInput` `SearchTrigger` `Select` `Switch` `Tabs` `TextArea` `TextField` `Tooltip` |
-| `/charts` | `AreaChart` `BarChart` `LineChart` `StatTile`                                                                                                                                                   |
-| `/nuqs`   | `QueryFilterPills` `QuerySearchInput` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                            |
+| Import     | Components                                                                                                                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`        | `Badge` `Button` `Card` `Checkbox` `Dialog` `DiffBlock` `Drawer` `DropdownMenu` `IconButton` `Meter` `NavBar` `Popover` `Scorecard` `Screenshot` `SearchInput` `SearchTrigger` `SegmentedControl` `Select` `Status` `Switch` `Tabs` `TextArea` `TextField` `Timeline` `Toast` `Tooltip` |
+| `/factory` | `ExceptionStrip` `FlowBar` `FlowBoard` `RunCard` `StageStepper`, and the timers `Elapsed` and `Remaining`                                                                                                                                                                               |
+| `/charts`  | `AreaChart` `BarChart` `LineChart` `RadarChart` `StatTile` `WaffleChart`                                                                                                                                                                                                                |
+| `/nuqs`    | `QueryFilterPills` `QuerySearchInput` `QuerySegmentedControl` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                                                                                            |
+
+`/factory` shows work that moves through stations by itself, so its board has no drag and drop. It
+only draws: your app decides which column a run is in, how runs are sorted, and what counts as a
+bottleneck. See **Factory/Floor** in Storybook for the parts together.
 
 For a router's link, use `<Button asChild>` or the `renderLink` prop of `NavBar`.
 

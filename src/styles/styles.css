@@ -4,4 +4,5 @@
 @source "../components/**/*.tsx";
 @source "../charts/**/*.tsx";
 @source "../nuqs/**/*.tsx";
+@source "../factory/**/*.tsx";
 @source not "../**/*.stories.tsx";
