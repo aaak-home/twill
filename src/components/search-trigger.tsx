@@ -22,8 +22,8 @@ export function SearchTrigger({
       {...props}
       className={cn(
         'inline-flex min-h-7 cursor-pointer items-center gap-1.5 rounded-[5px] px-1.5 py-px',
-        'border border-border bg-white/2 font-body text-caption font-ui text-muted',
-        'focus-ring transition-colors hover:bg-white/5 hover:text-fg-2 motion-reduce:transition-none',
+        'border border-border bg-card font-body text-caption font-ui text-muted',
+        'focus-ring transition-colors hover:bg-tint/5 hover:text-fg-2 motion-reduce:transition-none',
         className,
       )}
     >

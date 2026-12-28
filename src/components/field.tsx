@@ -13,7 +13,7 @@ export interface FieldProps {
 
 /** Shared edge and fill of text-like controls. */
 export const controlClasses = [
-  'block w-full rounded-sm border border-border bg-white/2 font-body text-small text-fg-2',
+  'block w-full rounded-sm border border-border bg-card font-body text-small text-fg-2',
   'focus-ring transition-colors motion-reduce:transition-none',
   'placeholder:text-muted placeholder:opacity-100',
   'aria-invalid:border-danger-text',

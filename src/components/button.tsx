@@ -15,14 +15,14 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         ghost:
-          'rounded-sm border-ghost-border bg-white/2 px-4 py-2 text-ghost-fg not-disabled:hover:bg-white/5',
+          'rounded-sm border-ghost-border bg-card px-4 py-2 text-ghost-fg not-disabled:hover:bg-tint/5',
         subtle:
-          'min-h-6 rounded-sm bg-white/4 px-1.5 text-fg-2 not-disabled:hover:bg-white/5 not-disabled:hover:text-fg',
+          'min-h-6 rounded-sm bg-tint/4 px-1.5 text-fg-2 not-disabled:hover:bg-tint/5 not-disabled:hover:text-fg',
         primary:
-          'rounded-sm bg-accent px-4 py-2 text-accent-on not-disabled:hover:bg-accent-hover not-disabled:hover:text-bg not-disabled:active:bg-accent-active not-disabled:active:text-accent-on',
-        pill: 'min-h-6 rounded-pill border-pill-border bg-transparent px-2.5 text-fg-2 not-disabled:hover:text-fg aria-pressed:border-muted aria-pressed:bg-white/5 aria-pressed:text-fg',
+          'rounded-sm bg-accent px-4 py-2 text-accent-on not-disabled:hover:bg-accent-hover not-disabled:hover:text-accent-hover-on not-disabled:active:bg-accent-active not-disabled:active:text-accent-on',
+        pill: 'min-h-6 rounded-pill border-pill-border bg-transparent px-2.5 text-fg-2 not-disabled:hover:text-fg aria-pressed:border-muted aria-pressed:bg-tint/5 aria-pressed:text-fg',
         toolbar:
-          'min-h-6 rounded-micro border-border-soft bg-white/5 px-1.5 text-muted shadow-[rgba(0,0,0,0.03)_0_1.2px_0_0] not-disabled:hover:text-fg aria-pressed:text-fg',
+          'min-h-6 rounded-micro border-border-soft bg-tint/5 px-1.5 text-muted shadow-subtle not-disabled:hover:text-fg aria-pressed:text-fg',
       },
       hasIcon: { true: '', false: '' },
     },

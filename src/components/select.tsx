@@ -51,7 +51,7 @@ export function Select<Value extends string = string>({
           className={cn(
             controlClasses,
             'flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3.5 py-1 text-left',
-            'hover:bg-white/5 data-placeholder:text-muted',
+            'hover:bg-tint/5 data-placeholder:text-muted',
           )}
         >
           <Primitive.Value placeholder={placeholder} />

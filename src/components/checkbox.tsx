@@ -20,10 +20,10 @@ export function Checkbox({ label, id, className, ...props }: CheckboxProps) {
         id={controlId}
         className={cn(
           'group focus-ring mt-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-[4px]',
-          'border border-muted bg-white/2 text-accent-on transition-colors motion-reduce:transition-none',
+          'border border-muted bg-card text-accent-on transition-colors motion-reduce:transition-none',
           'data-[state=checked]:border-accent data-[state=checked]:bg-accent',
           'data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent',
-          'disabled:cursor-not-allowed disabled:border-border disabled:bg-white/5 disabled:text-meta',
+          'disabled:cursor-not-allowed disabled:border-border disabled:bg-tint/5 disabled:text-meta',
         )}
       >
         <Primitive.Indicator className="inline-flex">

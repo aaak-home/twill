@@ -11,11 +11,27 @@ export default {
     controls: { expanded: true },
   },
   tags: ['autodocs'],
+  globalTypes: {
+    theme: {
+      description: 'Colour theme',
+      toolbar: {
+        title: 'Theme',
+        icon: 'mirror',
+        items: ['dark', 'light', 'system'],
+        dynamicTitle: true,
+      },
+    },
+  },
+  // The story tests run once per theme and set this variable.
+  initialGlobals: { theme: import.meta.env.VITE_TWILL_THEME ?? 'dark' },
   decorators: [
-    (Story) => (
-      <NuqsAdapter>
-        <Story />
-      </NuqsAdapter>
-    ),
+    (Story, { globals }) => {
+      document.documentElement.dataset.theme = String(globals.theme)
+      return (
+        <NuqsAdapter>
+          <Story />
+        </NuqsAdapter>
+      )
+    },
   ],
 } satisfies Preview

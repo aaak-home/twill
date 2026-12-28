@@ -9,9 +9,9 @@ const meta = {
     caption: 'Your product image goes here.',
     children: (
       <div className="grid gap-3 bg-surface p-6">
-        <div className="h-8 w-2/5 rounded-sm bg-white/5" />
-        <div className="h-8 rounded-sm bg-white/5" />
-        <div className="h-8 w-3/4 rounded-sm bg-white/5" />
+        <div className="h-8 w-2/5 rounded-sm bg-tint/5" />
+        <div className="h-8 rounded-sm bg-tint/5" />
+        <div className="h-8 w-3/4 rounded-sm bg-tint/5" />
       </div>
     ),
   },

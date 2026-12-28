@@ -1,7 +1,7 @@
 # @aaak-home/twill
 
 React components for the [twill design system](https://claude.ai/artifact/SHBerwabUu4g1vwVSTsxVr),
-built with Tailwind CSS 4, Radix UI and TypeScript. The system is dark only.
+built with Tailwind CSS 4, Radix UI and TypeScript, in a dark and a light theme.
 
 ## Install
 
@@ -43,6 +43,27 @@ import '@aaak-home/twill/styles.css'
 import '@aaak-home/twill/fonts.css'
 ```
 
+## Themes
+
+Set `data-theme` on the `<html>` element. It applies to the whole page.
+
+| Value           | Theme                                 |
+| --------------- | ------------------------------------- |
+| none, or `dark` | Dark. The design system is dark first |
+| `light`         | Light                                 |
+| `system`        | Follows the reader's operating system |
+
+```html
+<html data-theme="system"></html>
+```
+
+To let people switch and remember their choice, set the attribute yourself or use
+[next-themes](https://github.com/pacocoursey/next-themes) with `attribute="data-theme"`.
+
+Colour classes such as `bg-surface` and `text-muted` change with the theme, so your markup rarely
+needs Tailwind's `dark:`. Where it does, `dark:` follows `data-theme` too. For translucent fills use
+`bg-tint/5` instead of `bg-white/5`: `tint` is white in the dark theme and near-black in the light one.
+
 ## Use
 
 ```tsx
@@ -73,6 +94,9 @@ designed here from its tokens and brand book.
 
 `src/styles/theme.css` is a hand copy of the system's `tokens.json`, plus values that only its brand
 book states. Update it when the tokens change.
+
+The design system has no light theme yet, only a few light neutrals in its brand book. The light
+theme uses those. Its text, status, hover and overlay colours were chosen here for contrast.
 
 ## Develop
 

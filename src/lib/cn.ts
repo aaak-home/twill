@@ -9,7 +9,7 @@ const twMerge = extendTailwindMerge({
       font: ['display', 'body', 'mono'],
       'font-weight': ['ui', 'strong'],
       radius: ['micro', 'panel', 'pill'],
-      shadow: ['ring', 'raised', 'dialog', 'focus'],
+      shadow: ['ring', 'raised', 'dialog', 'focus', 'subtle', 'elevated', 'edge'],
       container: ['page'],
       ease: ['standard', 'enter', 'exit'],
       animate: ['enter', 'exit', 'fade-in', 'fade-out'],
