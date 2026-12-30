@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, waitFor } from 'storybook/test'
 
-import { AreaChart, BarChart, LineChart, RadarChart, StatTile, WaffleChart } from './index'
+import { Badge } from '../components/badge'
+import {
+  AreaChart,
+  BarChart,
+  LineChart,
+  QuadrantChart,
+  RadarChart,
+  StatTile,
+  WaffleChart,
+} from './index'
 
 const data = [
   { month: 'Jan', opened: 42, closed: 30, reopened: 4 },
@@ -145,6 +154,11 @@ export const StatTiles: Story = {
     <div className="grid grid-cols-2 gap-4">
       <StatTile
         label="Issues closed"
+        tag={
+          <Badge variant="soft" tone="warn">
+            Estimated
+          </Badge>
+        }
         value="1,284"
         delta={{ amount: 4.2, text: '+4.2%', period: 'vs last month' }}
         trend={data.map((datum) => datum.closed)}
@@ -157,4 +171,45 @@ export const StatTiles: Story = {
       />
     </div>
   ),
+}
+
+const onSelectPoint = fn()
+
+export const Quadrants: Story = {
+  render: () => (
+    <QuadrantChart
+      title="Speed and accuracy"
+      description="Sample data, one mark per question"
+      points={[
+        { id: 'Q-104', label: 'Paper folding', x: 4, y: 16 },
+        { id: 'Q-108', label: 'Number series', x: 96, y: 20 },
+        { id: 'Q-101', label: 'Verbal analogies', x: 18, y: 92 },
+        { id: 'Q-121', label: 'Figure matrices', x: 250, y: 82 },
+      ]}
+      x={{ label: 'Seconds per question', max: 120, split: 50, format: (value) => `${value} s` }}
+      y={{ label: 'Accuracy', max: 100, split: 50, format: (value) => `${value}%` }}
+      quadrants={{
+        topLeft: { label: 'Fluent', tone: 'success' },
+        topRight: { label: 'Careful', tone: 'info' },
+        bottomLeft: { label: 'Fast guess', tone: 'danger' },
+        bottomRight: { label: 'Slow struggle', tone: 'warn' },
+      }}
+      onSelect={onSelectPoint}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const first = canvas.getByRole('button', { name: 'Paper folding, Fast guess, 4 s, 16%' })
+    first.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(canvas.getByRole('button', { name: /^Verbal analogies, Fluent/ })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await expect(onSelectPoint).toHaveBeenCalledWith('Q-101')
+
+    const toggle = canvas.getByRole('button', { name: 'Table' })
+    await userEvent.click(toggle)
+    await expect(
+      canvas.getByRole('row', { name: 'Figure matrices Careful 250 s 82%' }),
+    ).toBeVisible()
+    await userEvent.click(toggle)
+  },
 }

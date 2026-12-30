@@ -6,6 +6,8 @@ import { Glyph } from '../lib/glyph'
 
 export interface StatTileProps extends Omit<ComponentProps<'div'>, 'children'> {
   label: string
+  /** A small label in the corner, such as a Badge that says "Estimated". */
+  tag?: ReactNode
   /** The formatted figure, such as "12.9K". */
   value: ReactNode
   delta?: {
@@ -25,7 +27,16 @@ export interface StatTileProps extends Omit<ComponentProps<'div'>, 'children'> {
 }
 
 /** One headline number, with an optional change and trend. */
-export function StatTile({ label, value, delta, hint, trend, className, ...props }: StatTileProps) {
+export function StatTile({
+  label,
+  tag,
+  value,
+  delta,
+  hint,
+  trend,
+  className,
+  ...props
+}: StatTileProps) {
   const direction = Math.sign(delta?.amount ?? 0)
   const outcome = delta?.lowerIsBetter ? -direction : direction
   return (
@@ -33,7 +44,10 @@ export function StatTile({ label, value, delta, hint, trend, className, ...props
       {...props}
       className={cn('rounded-md border border-border bg-card p-6 font-body', className)}
     >
-      <div className="text-caption font-ui text-muted">{label}</div>
+      <div className="flex items-start justify-between gap-2 text-caption font-ui text-muted">
+        <span>{label}</span>
+        {tag}
+      </div>
       <div className="mt-2 text-2xl font-strong text-fg">{value}</div>
       {delta ? (
         <div className="mt-3 flex flex-wrap items-center gap-1 text-caption">

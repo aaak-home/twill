@@ -20,3 +20,14 @@ export const Success: Story = {
     </span>
   ),
 }
+export const Soft: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-2 bg-surface p-3">
+      {(['neutral', 'info', 'success', 'warn', 'danger', 'ai'] as const).map((tone) => (
+        <Badge key={tone} variant="soft" tone={tone}>
+          {tone}
+        </Badge>
+      ))}
+    </div>
+  ),
+}

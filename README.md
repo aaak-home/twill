@@ -70,21 +70,31 @@ needs Tailwind's `dark:`. Where it does, `dark:` follows `data-theme` too. For t
 import { Button, Card } from '@aaak-home/twill'
 import { LineChart } from '@aaak-home/twill/charts'
 import { FlowBoard, RunCard } from '@aaak-home/twill/factory'
+import { ChoiceList, HintPanel } from '@aaak-home/twill/practice'
 import { QueryTabs } from '@aaak-home/twill/nuqs'
 ```
 
-| Import     | Components                                                                                                                                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`        | `Badge` `Button` `Card` `Checkbox` `Dialog` `DiffBlock` `Drawer` `DropdownMenu` `IconButton` `Meter` `NavBar` `Popover` `Scorecard` `Screenshot` `SearchInput` `SearchTrigger` `SegmentedControl` `Select` `Status` `Switch` `Tabs` `TextArea` `TextField` `Timeline` `Toast` `Tooltip` |
-| `/factory` | `ExceptionStrip` `FlowBar` `FlowBoard` `RunCard` `StageStepper`, and the timers `Elapsed` and `Remaining`                                                                                                                                                                               |
-| `/charts`  | `AreaChart` `BarChart` `LineChart` `RadarChart` `StatTile` `WaffleChart`                                                                                                                                                                                                                |
-| `/nuqs`    | `QueryFilterPills` `QuerySearchInput` `QuerySegmentedControl` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                                                                                            |
+| Import      | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`         | `Avatar` `Badge` `Breadcrumbs` `Button` `Callout` `Card` `Checkbox` `CommandPalette` `Dialog` `DiffBlock` `Drawer` `DropdownMenu` `EmptyState` `IconButton` `ItemList` `Kbd` `Meter` `NavBar` `Popover` `ProfileSwitcher` `Scorecard` `Screenshot` `SearchInput` `SearchTrigger` `SegmentedControl` `Select` `Sidebar` `SidebarToggle` `Slider` `SplitView` `Status` `Switch` `SyncStatus` `Tabs` `TextArea` `TextField` `ThemeToggle` `Timeline` `Toast` `Tooltip` |
+| `/factory`  | `ExceptionStrip` `FlowBar` `FlowBoard` `RunCard` `StageStepper`, and the timers `Elapsed` and `Remaining`                                                                                                                                                                                                                                                                                                                                                           |
+| `/charts`   | `AreaChart` `BarChart` `LineChart` `QuadrantChart` `RadarChart` `StatTile` `WaffleChart`                                                                                                                                                                                                                                                                                                                                                                            |
+| `/practice` | `AnswerComparison` `ChoiceList` `DifficultyGauge` `FigureSteps` `HintPanel` `LineReader` `NumberSequence` `PaperFigure` `PracticeTimer` `QuestionMap` `ResponseField` `ScoreEstimate` `Scratchpad` `SkillList` `SpeechPlayer` `WeekStrip`                                                                                                                                                                                                                           |
+| `/nuqs`     | `QueryFilterPills` `QuerySearchInput` `QuerySegmentedControl` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                                                                                                                                                                                                                                                                        |
 
 `/factory` shows work that moves through stations by itself, so its board has no drag and drop. It
 only draws: your app decides which column a run is in, how runs are sorted, and what counts as a
 bottleneck. See **Factory/Floor** in Storybook for the parts together.
 
-For a router's link, use `<Button asChild>` or the `renderLink` prop of `NavBar`.
+`/practice` is for test practice apps. It only draws too: your app keeps the answers, counts the time,
+makes the sound and grades. Never send the right answer to the browser before the student has
+answered. See **Practice/Screens** in Storybook for whole screens.
+
+`CommandPalette` and `ThemeToggle` do not bind keys or change the page. Open the palette from your own
+Ctrl K handler, and set `data-theme` in `onThemeChange`.
+
+For a router's link, use `<Button asChild>` or the `renderLink` prop of `NavBar`, `Sidebar` and
+`Breadcrumbs`. `NavBar` suits a website and `Sidebar` an app with several views.
 
 The lint rules can be shared too. In `.oxlintrc.json`:
 
@@ -101,7 +111,8 @@ designed here from its tokens and brand book.
 `src/styles/theme.css` is a hand copy of the system's `tokens.json`, plus values that only its brand
 book states. Update it when the tokens change.
 
-Both themes are in the design system, with the same colour values as here.
+Both themes are in the design system, with the same colour values as here. The exception is `ai`, a
+violet for what a model wrote, which was added here.
 
 ## Develop
 
