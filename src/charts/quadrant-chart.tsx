@@ -74,8 +74,10 @@ export function QuadrantChart({
   const formatX = x.format ?? formatNumber
   const formatY = y.format ?? formatNumber
   // From left to right, so that the arrow keys follow the picture.
-  const sorted = points
-    .toSorted((a, b) => a.x - b.x || a.y - b.y)
+  const sorted = [...points]
+    // toSorted needs newer browsers than the build's ES2022 target, and this sorts a copy.
+    // oxlint-disable-next-line unicorn/no-array-sort
+    .sort((a, b) => a.x - b.x || a.y - b.y)
     .map((point) =>
       Object.assign({}, point, {
         quadrant:
