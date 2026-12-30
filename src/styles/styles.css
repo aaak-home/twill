@@ -1,8 +1,9 @@
 /* Built into dist/styles/styles.css: the complete stylesheet for apps without Tailwind. */
 @import 'tailwindcss' source(none);
 @import './theme.css';
-@source "../components/**/*.tsx";
-@source "../charts/**/*.tsx";
-@source "../nuqs/**/*.tsx";
-@source "../factory/**/*.tsx";
+@source "../components/**/*.{ts,tsx}";
+@source "../charts/**/*.{ts,tsx}";
+@source "../nuqs/**/*.{ts,tsx}";
+@source "../factory/**/*.{ts,tsx}";
+@source "../practice/**/*.{ts,tsx}";
 @source not "../**/*.stories.tsx";

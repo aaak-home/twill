@@ -56,6 +56,9 @@
   --color-danger: #dc2626;
   --color-danger-on: #ffffff;
   --color-danger-text: #dd5b51;
+  /* Marks what a model wrote or suggested. Not in the design system yet. */
+  --color-ai: #8b7cf6;
+  --color-ai-text: #a193ff;
 
   /* Colours the brand book states in prose, without a token */
   /* Fill of cards, inputs and ghost buttons */
@@ -174,6 +177,18 @@
   /* Work in progress. Always pair it with motion-reduce:animate-none. */
   --animate-live: twill-live 2s ease-in-out infinite;
 
+  /* Bars of a sound that is playing. Always pair it with motion-reduce:animate-none. */
+  --animate-wave: twill-wave 850ms ease-in-out infinite;
+
+  @keyframes twill-wave {
+    0%,
+    100% {
+      scale: 1 0.3;
+    }
+    50% {
+      scale: 1 1;
+    }
+  }
   @keyframes twill-slide-in {
     from {
       translate: 100%;
@@ -264,6 +279,7 @@
       --color-success-text: #1a7f37;
       --color-warn-text: #8a5a00;
       --color-danger-text: #c0271d;
+      --color-ai-text: #5b45d6;
 
       /* The six series colours pass on both themes. The sequential ramp starts near the page. */
       --color-chart-seq-1: #e3e5f7;

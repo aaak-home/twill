@@ -1,0 +1,52 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import { expect, userEvent } from 'storybook/test'
+
+import { Avatar } from './avatar'
+import { Breadcrumbs } from './breadcrumbs'
+import { Kbd } from './kbd'
+import { ThemeToggle } from './theme-toggle'
+
+/** Avatar, Breadcrumbs, Kbd and ThemeToggle. */
+const meta = { title: 'Foundations/Small parts' } satisfies Meta
+export default meta
+
+export const Avatars: StoryObj = {
+  render: () => (
+    <div className="flex items-center gap-2 text-caption text-fg">
+      <Avatar name="Alex" /> Alex
+      <Avatar name="Jordan" size="md" /> Jordan
+    </div>
+  ),
+}
+
+export const BreadcrumbTrail: StoryObj = {
+  render: () => (
+    <Breadcrumbs
+      items={[{ label: 'Testra', href: '#home' }, { label: 'Alex' }, { label: 'Overview' }]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Overview')).toHaveAttribute('aria-current', 'page')
+  },
+}
+
+export const Keys: StoryObj = {
+  render: () => (
+    <div className="flex items-center gap-1 text-caption text-muted">
+      <Kbd>⌘</Kbd>
+      <Kbd>K</Kbd> opens the palette, <Kbd>Esc</Kbd> closes it
+    </div>
+  ),
+}
+
+export const Theme: StoryObj = {
+  render: function Render() {
+    const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+    return <ThemeToggle theme={theme} onThemeChange={setTheme} />
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Use light theme' }))
+    await expect(canvas.getByRole('button', { name: 'Use dark theme' })).toBeVisible()
+  },
+}
