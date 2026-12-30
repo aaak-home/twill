@@ -4,7 +4,6 @@ import { expect, screen, userEvent, waitFor } from 'storybook/test'
 
 import { LineChart, QuadrantChart, StatTile } from '../charts'
 import {
-  Avatar,
   Badge,
   Breadcrumbs,
   Button,
@@ -19,7 +18,11 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  ProfileSwitcher,
+  SearchTrigger,
   SegmentedControl,
+  Sidebar,
+  SidebarToggle,
   SplitView,
   SyncStatus,
 } from '../index'
@@ -44,6 +47,19 @@ const meta = { title: 'Practice/Screens', parameters: { layout: 'fullscreen' } }
 export default meta
 type Story = StoryObj<typeof meta>
 
+const views = [
+  { label: 'Overview', icon: <Glyph name="menu" /> },
+  { label: 'Practice', icon: <Glyph name="play" />, count: 4, countLabel: '4 questions' },
+  { label: 'Review', icon: <Glyph name="undo" />, count: 2, countLabel: '2 mistakes' },
+  {
+    label: 'Triage',
+    icon: <Glyph name="flag" />,
+    count: 2,
+    countLabel: '2 drafts to review',
+    highlight: true,
+  },
+]
+
 function Page({
   name,
   actions,
@@ -53,19 +69,49 @@ function Page({
   actions?: ReactNode
   children: ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const [profile, setProfile] = useState('alex')
   return (
-    <div className="min-h-screen bg-bg font-body text-fg-2">
-      <header className="flex min-h-12 flex-wrap items-center gap-3 border-b border-border px-4 py-2">
-        <Avatar name="Alex" />
-        <Breadcrumbs
-          items={[{ label: 'Testra', href: '#home' }, { label: 'Alex' }, { label: name }]}
-        />
-        <div className="ml-auto flex items-center gap-2">
-          <SyncStatus state="synced" />
-          {actions}
-        </div>
-      </header>
-      <main className="mx-auto grid max-w-page gap-4 p-4 sm:p-6">{children}</main>
+    <div className="flex min-h-screen bg-bg font-body text-fg-2">
+      <Sidebar
+        open={open}
+        onOpenChange={setOpen}
+        header={
+          <ProfileSwitcher
+            label="Family profiles"
+            value={profile}
+            onValueChange={setProfile}
+            profiles={[
+              { id: 'alex', name: 'Alex', detail: 'Grade 3' },
+              { id: 'jordan', name: 'Jordan', detail: 'Grade 6' },
+            ]}
+          />
+        }
+        search={
+          <SearchTrigger shortcut="Ctrl K" className="w-full [&_kbd]:ml-auto">
+            Search or jump
+          </SearchTrigger>
+        }
+        footer={<SyncStatus state="synced" />}
+        sections={[
+          {
+            label: 'Workspace',
+            links: views.map((view) =>
+              Object.assign({}, view, { href: `#${view.label}`, current: view.label === name }),
+            ),
+          },
+        ]}
+      />
+      <div className="min-w-0 flex-1">
+        <header className="flex min-h-12 flex-wrap items-center gap-3 border-b border-border px-4 py-2">
+          <SidebarToggle onClick={() => setOpen(true)} />
+          <Breadcrumbs
+            items={[{ label: 'Testra', href: '#home' }, { label: 'Alex' }, { label: name }]}
+          />
+          <div className="ml-auto flex items-center gap-2">{actions}</div>
+        </header>
+        <main className="mx-auto grid max-w-page gap-4 p-4 sm:p-6">{children}</main>
+      </div>
     </div>
   )
 }

@@ -65,7 +65,8 @@ export const Empty: Story = {
   args: { open: true },
   play: async () => {
     await userEvent.type(await screen.findByRole('combobox'), 'zzz')
-    await expect(screen.getByText('No matching commands')).toBeVisible()
+    // The palette fades in, so its first frame is transparent.
+    await waitFor(() => expect(screen.getByText('No matching commands')).toBeVisible())
     await userEvent.keyboard('{Enter}')
     await expect(screen.getByRole('dialog')).toBeVisible()
   },
