@@ -15,6 +15,8 @@ export interface SpeechPlayerProps {
   onRateChange?: (rate: number) => void
   /** Default 0.85, 1 and 1.15. */
   rates?: readonly number[]
+  /** Use "large" for young children and touch screens. Default "standard". */
+  size?: 'standard' | 'large'
   className?: string
 }
 
@@ -29,6 +31,7 @@ export function SpeechPlayer({
   rate = 1,
   onRateChange,
   rates = defaultRates,
+  size = 'standard',
   className,
 }: SpeechPlayerProps) {
   return (
@@ -42,12 +45,15 @@ export function SpeechPlayer({
     >
       <IconButton
         label={playing ? 'Pause' : 'Play'}
+        size={size}
         onClick={() => onPlayingChange(!playing)}
         className="border-transparent bg-accent text-accent-on not-disabled:hover:bg-accent-hover not-disabled:hover:text-accent-hover-on"
       >
         <Glyph name={playing ? 'pause' : 'speaker'} />
       </IconButton>
-      <span className="text-caption font-ui text-fg">{label}</span>
+      <span className={cn('font-ui text-fg', size === 'large' ? 'text-base' : 'text-caption')}>
+        {label}
+      </span>
       <span aria-hidden="true" className="flex h-4 items-center gap-1">
         {bars.map((delay) => (
           <span

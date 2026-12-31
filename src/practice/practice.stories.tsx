@@ -86,6 +86,45 @@ export const MultipleChoice: Story = {
   },
 }
 
+/** For questions where choosing sends the answer: an arrow key must not choose. */
+export const ManualChoice: Story = {
+  render: () => <Choices activation="manual" size="large" columns={4} />,
+  play: async ({ canvas }) => {
+    const [first, second, third] = canvas.getAllByRole('radio')
+    first?.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(second).toHaveFocus())
+    await userEvent.keyboard('{ArrowRight}')
+    await waitFor(() => expect(third).toHaveFocus())
+    await expect(canvas.queryByRole('radio', { checked: true })).toBeNull()
+    await userEvent.keyboard(' ')
+    await expect(third).toBeChecked()
+    await userEvent.keyboard('{ArrowUp}')
+    await waitFor(() => expect(second).toHaveFocus())
+    await expect(third).toBeChecked()
+    if (!first) return
+    await userEvent.click(first)
+    await expect(first).toBeChecked()
+
+    // Both keys come before the list has moved.
+    await fireEvent.keyDown(first, { key: 'ArrowDown' })
+    await fireEvent.keyDown(first, { key: 'ArrowDown' })
+    await waitFor(() => expect(first).not.toHaveFocus())
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await expect(first).toBeChecked()
+  },
+}
+
+export const ArrowsChoose: Story = {
+  render: () => <Choices />,
+  play: async ({ canvas }) => {
+    const [first, second] = canvas.getAllByRole('radio')
+    first?.focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await waitFor(() => expect(second).toBeChecked())
+  },
+}
+
 export const GradedChoice: Story = {
   render: () => <Choices value="C" correct="B" />,
   play: async ({ canvas }) => {
@@ -164,6 +203,76 @@ export const PaperFolding: Story = {
   ),
 }
 
+export const SeveralFolds: Story = {
+  render: () => (
+    <FigureSteps
+      steps={[
+        {
+          id: '1',
+          caption: 'Fold right to left',
+          figure: <PaperFigure label="Fold 1" crease="vertical" state="folding" />,
+        },
+        {
+          id: '2',
+          caption: 'Fold bottom to top',
+          figure: (
+            <PaperFigure label="Fold 2" folds={['vertical']} crease="horizontal" state="folding" />
+          ),
+        },
+        {
+          id: '3',
+          caption: 'Fold right to left',
+          figure: (
+            <PaperFigure
+              label="Fold 3"
+              folds={['vertical', 'horizontal']}
+              crease="vertical"
+              state="folding"
+            />
+          ),
+        },
+        {
+          id: '4',
+          caption: 'Punch',
+          figure: (
+            <PaperFigure
+              label="A sheet folded three times, with one hole"
+              folds={['vertical', 'horizontal', 'vertical']}
+              holes={[{ x: 12.5, y: 12.5 }]}
+            />
+          ),
+        },
+      ]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    // What is left: a quarter of the width and half of the height.
+    const part = canvas.getByRole('img', { name: /three times/ }).querySelector('path')
+    await expect(part?.getBBox()).toMatchObject({ width: 25, height: 50 })
+  },
+}
+
+const Dots = ({ count }: { count: number }) => (
+  <svg viewBox="0 0 40 12" role="img" aria-label={`${count} dots`} className="w-14 fill-fg">
+    {Array.from({ length: count }, (_, position) => (
+      <circle key={position} cx={6 + position * 9} cy={6} r={3.5} />
+    ))}
+  </svg>
+)
+
+export const FigureSequence: Story = {
+  render: () => (
+    <NumberSequence
+      size="large"
+      terms={[<Dots key="1" count={1} />, <Dots key="2" count={2} />, null]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: '2 dots' })).toBeVisible()
+    await expect(canvas.getByText('missing number')).toBeInTheDocument()
+  },
+}
+
 export const Sequence: Story = {
   render: () => <NumberSequence terms={[3, 7, 15, 31, 63, null]} />,
 }
@@ -191,6 +300,10 @@ export const Speech: Story = {
     const start = height()
     await waitFor(() => expect(Math.abs(height() - start)).toBeGreaterThan(3))
   },
+}
+
+export const LargeSpeech: Story = {
+  render: () => <SpeechPlayer size="large" playing={false} onPlayingChange={fn()} />,
 }
 
 export const WrittenResponse: Story = {
@@ -396,6 +509,14 @@ export const Scores: Story = {
   render: () => (
     <div className="grid gap-6">
       <ScoreEstimate label="CogAT" value={124} range={[119, 129]} scale={[50, 160]} />
+      <ScoreEstimate
+        label="Verbal"
+        value={112}
+        range={[106, 118]}
+        scale={[50, 160]}
+        average={100}
+        note="Estimated stanine 7"
+      />
       <DifficultyGauge
         value={214}
         min={180}
@@ -443,7 +564,13 @@ export const WeakSkills: Story = {
           mastery: 58,
           lastPracticed: '2d ago',
         },
-        { id: '2', name: 'Number series', priority: 'medium', mastery: 66 },
+        {
+          id: '2',
+          name: 'Number series',
+          priority: 'medium',
+          mastery: 66,
+          note: '6 of 9 correct',
+        },
         { id: '3', name: 'Verbal analogies', priority: 'low', mastery: 74 },
       ]}
     />
@@ -451,5 +578,25 @@ export const WeakSkills: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Start 5-minute set: Paper folding' }))
     await expect(onPractice).toHaveBeenCalledWith('1')
+  },
+}
+
+export const SkillStarting: Story = {
+  render: () => (
+    <SkillList
+      label="Weak skills"
+      busy="1"
+      onPractice={onPractice}
+      skills={[
+        { id: '1', name: 'Paper folding', priority: 'high', mastery: 58 },
+        { id: '2', name: 'Number series', priority: 'medium', mastery: 66 },
+      ]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    onPractice.mockClear()
+    await userEvent.click(canvas.getByRole('button', { name: 'Practice: Paper folding' }))
+    await expect(onPractice).not.toHaveBeenCalled()
+    await expect(canvas.getByRole('button', { name: 'Practice: Number series' })).toBeDisabled()
   },
 }

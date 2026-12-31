@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { SubmitEvent } from 'react'
 import { expect, fn, userEvent } from 'storybook/test'
 
 import { Button } from './button'
@@ -58,6 +59,34 @@ export const Variants: Story = {
       </div>
     </div>
   ),
+}
+
+const onSubmit = fn((event: SubmitEvent<HTMLFormElement>) => event.preventDefault())
+
+export const Busy: Story = {
+  args: { variant: 'primary', type: 'submit', busy: true, children: 'Save' },
+  render: (args) => (
+    <form onSubmit={onSubmit}>
+      <Button {...args} />
+    </form>
+  ),
+  play: async ({ args, canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Save' })
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(button)
+    await expect(args.onClick).not.toHaveBeenCalled()
+    await expect(onSubmit).not.toHaveBeenCalled()
+    await expect(button).toHaveFocus()
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+  },
+}
+
+export const Large: Story = {
+  args: { variant: 'primary', size: 'large', children: 'Next question' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button').getBoundingClientRect().height).toBe(48)
+  },
 }
 
 export const Link: Story = {

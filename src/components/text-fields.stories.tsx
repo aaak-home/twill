@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect } from 'storybook/test'
+import { expect, userEvent } from 'storybook/test'
 
+import { FileField } from './file-field'
 import { TextArea } from './text-area'
 import { TextField } from './text-field'
 
 const meta = {
   title: 'Forms/TextField',
   component: TextField,
-  subcomponents: { TextArea },
+  subcomponents: { FileField, TextArea },
   args: { label: 'Project name', placeholder: 'Website refresh' },
   decorators: [
     (Story) => (
@@ -28,6 +29,19 @@ export const WithError: Story = {
     const input = canvas.getByLabelText('Project name')
     await expect(input).toBeInvalid()
     await expect(input).toHaveAccessibleDescription('Enter a name. You can change this later.')
+  },
+}
+
+export const File: Story = {
+  render: () => <FileField label="Score report" accept="application/pdf" hint="One PDF." />,
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText<HTMLInputElement>('Score report')
+    await userEvent.upload(
+      input,
+      new globalThis.File(['x'], 'report.pdf', { type: 'application/pdf' }),
+    )
+    await expect(input.files?.[0]?.name).toBe('report.pdf')
+    await expect(input).toHaveAccessibleDescription('One PDF.')
   },
 }
 

@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
@@ -24,6 +23,30 @@ export interface StatTileProps extends Omit<ComponentProps<'div'>, 'children'> {
   hint?: ReactNode
   /** Recent values, drawn as a small line. Decorative: put the message in `delta`. */
   trend?: readonly number[]
+}
+
+/** Drawn without Recharts, so that a tile alone does not load it. */
+function Trend({ values }: { values: readonly number[] }) {
+  const low = Math.min(...values)
+  const span = Math.max(...values) - low
+  const points = values.map((value, position) => {
+    const x = (position / (values.length - 1)) * 100
+    const y = span === 0 ? 50 : 100 - ((value - low) / span) * 100
+    return `${x},${y}`
+  })
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="size-full overflow-visible">
+      <polyline
+        points={points.join(' ')}
+        fill="none"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        className="stroke-chart-1"
+      />
+    </svg>
+  )
 }
 
 /** One headline number, with an optional change and trend. */
@@ -70,23 +93,7 @@ export function StatTile({
       {hint ? <div className="mt-1 text-caption text-muted">{hint}</div> : null}
       {trend && trend.length > 1 ? (
         <div aria-hidden="true" className="mt-4 h-8">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
-              data={trend.map((point) => ({ point }))}
-              margin={{ top: 2, right: 2, bottom: 2, left: 2 }}
-              accessibilityLayer={false}
-            >
-              <YAxis hide domain={['dataMin', 'dataMax']} />
-              <Line
-                dataKey="point"
-                stroke="var(--color-chart-1)"
-                strokeWidth={2}
-                dot={false}
-                activeDot={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+          <Trend values={trend} />
         </div>
       ) : null}
     </div>

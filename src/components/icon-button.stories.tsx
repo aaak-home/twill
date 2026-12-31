@@ -12,4 +12,5 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+export const Large: Story = { args: { size: 'large' } }
 export const Disabled: Story = { args: { disabled: true } }
