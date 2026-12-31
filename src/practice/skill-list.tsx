@@ -19,6 +19,8 @@ export interface Skill {
   exam?: string
   /** Such as "2d ago". */
   lastPracticed?: ReactNode
+  /** A short fact below the name, such as "4 of 9 correct". */
+  note?: ReactNode
 }
 
 export interface SkillListProps {
@@ -29,6 +31,8 @@ export interface SkillListProps {
   onPractice?: (id: string) => void
   /** Text of that button. Default "Practice". */
   practiceLabel?: string
+  /** Id of the skill whose set is starting. No other set can start until it is cleared. */
+  busy?: string | null
   className?: string
 }
 
@@ -65,6 +69,7 @@ export function SkillList({
   skills,
   onPractice,
   practiceLabel = 'Practice',
+  busy = null,
   className,
 }: SkillListProps) {
   return (
@@ -92,8 +97,13 @@ export function SkillList({
               {skill.reference ? (
                 <span className="shrink-0 font-mono text-label text-muted">{skill.reference}</span>
               ) : null}
-              <span className="truncate font-ui text-fg" title={skill.name}>
-                {skill.name}
+              <span className="min-w-0">
+                <span className="block truncate font-ui text-fg" title={skill.name}>
+                  {skill.name}
+                </span>
+                {skill.note ? (
+                  <span className="block text-label text-muted tabular-nums">{skill.note}</span>
+                ) : null}
               </span>
               {skill.exam ? <Badge variant="soft">{skill.exam}</Badge> : null}
             </div>
@@ -114,6 +124,8 @@ export function SkillList({
             {onPractice ? (
               <Button
                 variant="subtle"
+                busy={busy === skill.id}
+                disabled={busy !== null && busy !== skill.id}
                 aria-label={`${practiceLabel}: ${skill.name}`}
                 onClick={() => onPractice(skill.id)}
               >

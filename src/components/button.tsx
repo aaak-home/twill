@@ -1,8 +1,9 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { Spinner } from './spinner'
 
 export const buttonVariants = cva(
   [
@@ -26,10 +27,11 @@ export const buttonVariants = cva(
         toolbar:
           'min-h-6 rounded-micro border-border-soft bg-tint/5 px-1.5 text-muted shadow-subtle not-disabled:hover:text-fg aria-pressed:text-fg',
       },
+      size: { standard: '', large: 'min-h-12 px-6 text-base' },
       hasIcon: { true: '', false: '' },
     },
     compoundVariants: [{ variant: 'pill', hasIcon: true, className: 'pl-[5px]' }],
-    defaultVariants: { variant: 'ghost', hasIcon: false },
+    defaultVariants: { variant: 'ghost', size: 'standard', hasIcon: false },
   },
 )
 
@@ -39,6 +41,13 @@ export interface ButtonProps
     Pick<ComponentProps<'a'>, 'href' | 'target' | 'rel' | 'download'> {
   /** Visual style. Default "ghost". Use one "primary" per view. */
   variant?: NonNullable<VariantProps<typeof buttonVariants>['variant']>
+  /** Use "large" for young children and touch screens. Default "standard". */
+  size?: NonNullable<VariantProps<typeof buttonVariants>['size']>
+  /**
+   * Shows that the action is running and ignores clicks until it ends. The button keeps the focus.
+   * Links ignore it.
+   */
+  busy?: boolean
   /** Decorative icon before the label, 16px or smaller. */
   icon?: ReactNode
   /** Toggle state for pill and toolbar buttons (sets aria-pressed). */
@@ -52,6 +61,8 @@ export interface ButtonProps
 /** Starts an action or, with `href`, goes to a page. */
 export function Button({
   variant = 'ghost',
+  size,
+  busy = false,
   icon,
   pressed,
   asChild = false,
@@ -63,7 +74,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, hasIcon: Boolean(icon) }), className)
+  const classes = cn(buttonVariants({ variant, size, hasIcon: Boolean(icon) }), className)
   const iconSlot = icon ? (
     <span className="inline-flex" aria-hidden="true">
       {icon}
@@ -98,8 +109,19 @@ export function Button({
   }
 
   return (
-    <button type="button" {...props} aria-pressed={pressed} className={classes}>
-      {iconSlot}
+    <button
+      type="button"
+      {...props}
+      {...(busy && {
+        'aria-busy': true,
+        'aria-disabled': true,
+        // Also stops the form that a submit button would send.
+        onClick: (event: MouseEvent) => event.preventDefault(),
+      })}
+      aria-pressed={pressed}
+      className={cn(classes, busy && 'cursor-progress')}
+    >
+      {busy ? <Spinner /> : iconSlot}
       {children}
     </button>
   )

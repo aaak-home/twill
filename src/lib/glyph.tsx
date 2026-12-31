@@ -21,7 +21,9 @@ const paths = {
   sparkle: 'M8 2l1.5 4.5L14 8 9.5 9.5 8 14 6.5 9.5 2 8l4.5-1.5Z',
 } as const
 
-export function Glyph({ name, className }: { name: keyof typeof paths; className?: string }) {
+export type GlyphName = keyof typeof paths
+
+export function Glyph({ name, className }: { name: GlyphName; className?: string }) {
   return (
     <svg
       width={16}

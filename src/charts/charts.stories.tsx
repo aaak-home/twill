@@ -59,6 +59,77 @@ export const Line: Story = {
   },
 }
 
+const scores = [
+  {
+    term: 'Fall',
+    average: 100,
+    low: 100,
+    high: 119,
+    estimate: 104,
+    from: 98,
+    to: 110,
+    official: null,
+  },
+  {
+    term: 'Winter',
+    average: 100,
+    low: 100,
+    high: 119,
+    estimate: 111,
+    from: 105,
+    to: 117,
+    official: null,
+  },
+  {
+    term: 'Spring',
+    average: 100,
+    low: 100,
+    high: 119,
+    estimate: null,
+    from: null,
+    to: null,
+    official: 114,
+  },
+]
+
+/** A band, error ranges, a reference line, marks without a line and a fixed scale. */
+export const LineWithRanges: Story = {
+  args: {
+    title: 'Estimated score',
+    index: 'term',
+    data: scores,
+    series: [
+      { key: 'estimate', label: 'Estimated', range: ['from', 'to'] },
+      { key: 'official', label: 'Official', mark: 'point' },
+      { key: 'average', label: 'National average', reference: true },
+    ],
+    band: { range: ['low', 'high'], label: '50th–90th percentile' },
+    domain: [40, 160],
+    ticks: [40, 70, 100, 130, 160],
+    showPoints: true,
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await waitFor(() =>
+      expect(canvasElement.querySelectorAll('.recharts-errorBar line')).toHaveLength(6),
+    )
+    await expect(canvasElement.querySelectorAll('.recharts-area-area')).toHaveLength(1)
+    await expect(canvas.getByText('160')).toBeVisible()
+    const toggle = canvas.getByRole('button', { name: 'Table' })
+    await userEvent.click(toggle)
+    await expect(canvas.getByRole('row', { name: 'Fall 104 (98–110) – 100 100–119' })).toBeVisible()
+    await expect(canvas.getByRole('row', { name: 'Spring – 114 100 100–119' })).toBeVisible()
+    await userEvent.click(toggle)
+  },
+}
+
+/** A value with no neighbour has no line, so it gets a mark. */
+export const SinglePoint: Story = {
+  args: { data: data.slice(0, 1), series: [{ key: 'opened', label: 'Opened' }] },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('circle')).toHaveLength(1))
+  },
+}
+
 export const TableView: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Table' }))

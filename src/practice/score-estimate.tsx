@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Badge } from '../components/badge'
 import { cn } from '../lib/cn'
 
@@ -9,11 +11,26 @@ export interface ScoreEstimateProps {
   range: readonly [low: number, high: number]
   /** Lowest and highest possible score. */
   scale: readonly [min: number, max: number]
+  /** The average score, such as 100. Marked on the scale. */
+  average?: number
+  /** Default "Average". */
+  averageLabel?: string
+  /** Other facts about the same estimate, such as "Stanine 7". */
+  note?: ReactNode
   className?: string
 }
 
 /** A predicted score with its range. Always labelled as an estimate. */
-export function ScoreEstimate({ label, value, range, scale, className }: ScoreEstimateProps) {
+export function ScoreEstimate({
+  label,
+  value,
+  range,
+  scale,
+  average,
+  averageLabel = 'Average',
+  note,
+  className,
+}: ScoreEstimateProps) {
   const [low, high] = range
   const [min, max] = scale
   const position = (score: number) =>
@@ -36,6 +53,12 @@ export function ScoreEstimate({ label, value, range, scale, className }: ScoreEs
           className="absolute inset-y-0 rounded-pill bg-accent/50"
           style={{ left: `${position(low)}%`, right: `${100 - position(high)}%` }}
         />
+        {average === undefined ? null : (
+          <span
+            className="absolute top-0 h-3 w-px -translate-x-1/2 bg-muted"
+            style={{ left: `${position(average)}%` }}
+          />
+        )}
         <span
           className="absolute -inset-y-0.5 w-0.5 -translate-x-1/2 rounded-pill bg-fg"
           style={{ left: `${position(value)}%` }}
@@ -43,11 +66,25 @@ export function ScoreEstimate({ label, value, range, scale, className }: ScoreEs
       </div>
       <div
         aria-hidden="true"
-        className="mt-1 flex justify-between text-tiny text-muted tabular-nums"
+        className="relative mt-1.5 flex justify-between text-tiny text-muted tabular-nums"
       >
         <span>{min}</span>
+        {average === undefined ? null : (
+          <span
+            className="absolute -translate-x-1/2 bg-inherit whitespace-nowrap"
+            style={{ left: `${position(average)}%` }}
+          >
+            {averageLabel} {average}
+          </span>
+        )}
         <span>{max}</span>
       </div>
+      {average === undefined ? null : (
+        <span className="sr-only">
+          {averageLabel} {average}
+        </span>
+      )}
+      {note ? <div className="mt-1 text-label text-muted">{note}</div> : null}
     </div>
   )
 }

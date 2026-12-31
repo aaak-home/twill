@@ -1,5 +1,5 @@
 import { RadioGroup as Primitive } from 'radix-ui'
-import { type ReactNode, useEffect } from 'react'
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
 
 import { Badge } from '../components/badge'
 import { Kbd } from '../components/kbd'
@@ -31,8 +31,17 @@ export interface ChoiceListProps {
   /** Id of the right answer. Marks it, marks a wrong choice, and locks the list. */
   correct?: string
   disabled?: boolean
-  /** Default 1. Two suits figures. Narrow screens always get one. */
-  columns?: 1 | 2
+  /**
+   * Default 1. Two or more suit figures. Narrow screens get one, and medium ones at most two.
+   */
+  columns?: 1 | 2 | 3 | 4 | 5
+  /** Use "large" for young children and touch screens. Default "standard". */
+  size?: 'standard' | 'large'
+  /**
+   * What the arrow keys do. "automatic" also chooses the answer they reach. "manual" only moves to
+   * it, and Space chooses. Use "manual" when choosing sends the answer at once. Default "automatic".
+   */
+  activation?: 'automatic' | 'manual'
   className?: string
 }
 
@@ -43,8 +52,16 @@ const takesKeys = (target: EventTarget | null) =>
   target instanceof Element &&
   target.closest('input, textarea, select, [contenteditable], [role="dialog"]') !== null
 
+const columnClasses = {
+  1: '',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-2 lg:grid-cols-3',
+  4: 'sm:grid-cols-2 lg:grid-cols-4',
+  5: 'sm:grid-cols-2 lg:grid-cols-5',
+}
+
 const sideButton = [
-  'focus-ring inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-transparent',
+  'focus-ring inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm border border-transparent',
   'bg-transparent text-muted transition-colors hover:bg-tint/5 hover:text-fg motion-reduce:transition-none',
 ].join(' ')
 
@@ -61,9 +78,19 @@ export function ChoiceList({
   correct,
   disabled = false,
   columns = 1,
+  size = 'standard',
+  activation = 'automatic',
   className,
 }: ChoiceListProps) {
   const locked = disabled || correct !== undefined
+  const large = size === 'large'
+  const sideButtonClasses = cn(sideButton, large ? 'size-12' : 'size-9')
+
+  // Radix chooses the answer that an arrow key reaches by clicking it.
+  const passingOver = useRef(false)
+  function trackArrows(event: ReactKeyboardEvent) {
+    passingOver.current = activation === 'manual' && event.key.startsWith('Arrow')
+  }
 
   useEffect(() => {
     if (!numberKeys || locked) return undefined
@@ -92,7 +119,8 @@ export function ChoiceList({
       value={value}
       onValueChange={onValueChange}
       disabled={locked}
-      className={cn('grid gap-2 font-body', columns === 2 && 'sm:grid-cols-2', className)}
+      onKeyDownCapture={trackArrows}
+      className={cn('grid font-body', large ? 'gap-3' : 'gap-2', columnClasses[columns], className)}
     >
       {choices.map((choice, position) => {
         const number = position + 1
@@ -105,10 +133,17 @@ export function ChoiceList({
             <Primitive.Item
               value={choice.id}
               disabled={isEliminated}
+              onClick={(event) => {
+                // The click comes from a script and a moment later, so two quick arrow keys can both
+                // come before it. Clicks by people and by assistive technology are trusted.
+                const scripted = !event.isTrusted && event.detail === 0
+                if (passingOver.current && scripted) event.preventDefault()
+              }}
               aria-keyshortcuts={numberKeys && !locked ? String(number) : undefined}
               className={cn(
-                'focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-card px-3 py-2 text-left',
-                'font-body text-sm text-fg transition-colors motion-reduce:transition-none',
+                'focus-ring flex min-w-0 flex-1 items-center gap-3 rounded-md border border-border bg-card px-3 py-2 text-left',
+                'font-body text-fg transition-colors motion-reduce:transition-none',
+                large ? 'min-h-28 text-base' : 'min-h-11 text-sm',
                 locked
                   ? 'cursor-default'
                   : 'not-disabled:cursor-pointer not-disabled:hover:bg-tint/5',
@@ -140,7 +175,7 @@ export function ChoiceList({
                 type="button"
                 aria-label={`Read choice ${number} aloud`}
                 onClick={() => onSpeak(choice.id)}
-                className={sideButton}
+                className={sideButtonClasses}
               >
                 <Glyph name="speaker" />
               </button>
@@ -150,7 +185,7 @@ export function ChoiceList({
                 type="button"
                 aria-label={`${isEliminated ? 'Restore' : 'Eliminate'} choice ${number}`}
                 onClick={() => toggleEliminated(choice.id)}
-                className={sideButton}
+                className={sideButtonClasses}
               >
                 <Glyph name={isEliminated ? 'undo' : 'strike'} />
               </button>

@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent } from 'storybook/test'
 
-import { Checkbox } from './checkbox'
+import { Checkbox, CheckboxCard } from './checkbox'
 import { Switch } from './switch'
 
 const meta = {
   title: 'Forms/Checkbox and Switch',
   component: Checkbox,
-  subcomponents: { Switch },
+  subcomponents: { CheckboxCard, Switch },
   args: { label: 'Email me about replies' },
 } satisfies Meta<typeof Checkbox>
 export default meta
@@ -17,6 +17,24 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByText('Email me about replies'))
     await expect(canvas.getByRole('checkbox')).toBeChecked()
+  },
+}
+
+export const Cards: Story = {
+  render: () => (
+    <div className="grid max-w-xl grid-cols-2 gap-2">
+      <CheckboxCard label="Paper folding" description="Nonverbal · 24 items" defaultChecked />
+      <CheckboxCard label="Number series" description="Quantitative · 12 items" />
+      <CheckboxCard label="Sentence completion" description="No items yet" disabled />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole('checkbox', { name: 'Number series' })
+    await expect(box).toHaveAccessibleDescription('Quantitative · 12 items')
+    await userEvent.click(canvas.getByText('Quantitative · 12 items'))
+    await expect(box).toBeChecked()
+    await userEvent.click(box)
+    await expect(box).not.toBeChecked()
   },
 }
 

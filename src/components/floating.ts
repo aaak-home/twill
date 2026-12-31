@@ -10,3 +10,6 @@ export const menuItemClasses = [
   'text-caption font-ui text-fg-2 data-highlighted:bg-tint/8 data-highlighted:text-fg',
   'data-disabled:text-meta',
 ].join(' ')
+
+/** Heading of a group of options. */
+export const optionGroupClasses = 'px-2 pt-2 pb-1 text-label font-ui text-muted'

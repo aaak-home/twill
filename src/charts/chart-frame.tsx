@@ -38,6 +38,39 @@ export const formatNumber = (value: number) => defaultFormat.format(value)
 /** A series that marks a level to compare with. It is grey and dashed. */
 export interface FrameSeries extends ChartSeries {
   reference?: boolean
+  /** Fields of each datum that hold the lowest and highest likely value. */
+  range?: readonly [low: string, high: string]
+  /** "point" draws marks that no line connects. */
+  mark?: 'line' | 'point'
+}
+
+/** A range behind the series, such as the middle half of all scores. */
+export interface ChartBand {
+  /** Fields of each datum that hold its lower and upper edge. */
+  range: readonly [low: string, high: string]
+  label: string
+}
+
+/** Both ends of a range, or null when one is missing. */
+export function rangeOf(datum: ChartDatum, [low, high]: ChartBand['range']) {
+  const from = datum[low]
+  const to = datum[high]
+  return typeof from === 'number' && typeof to === 'number' ? ([from, to] as const) : null
+}
+
+type Format = (value: number) => string
+
+function rangeText(datum: ChartDatum, range: ChartBand['range'] | undefined, format: Format) {
+  const ends = range ? rangeOf(datum, range) : null
+  return ends ? `${format(ends[0])}–${format(ends[1])}` : null
+}
+
+/** The value of a series, with its range when it has one. */
+function valueText(datum: ChartDatum, series: FrameSeries, format: Format) {
+  const value = datum[series.key]
+  if (typeof value !== 'number') return '–'
+  const range = rangeText(datum, series.range, format)
+  return range ? `${format(value)} (${range})` : format(value)
 }
 
 /** Colours are never cycled: a seventh series is grey, which shows it needs grouping. */
@@ -60,6 +93,7 @@ export const plotMargin = { top: 8, right: 8, bottom: 0, left: 0 } as const
 
 interface ChartFrameProps extends Omit<ChartProps, 'series'> {
   series: readonly FrameSeries[]
+  band?: ChartBand
   /** Shape of the legend key, matching the marks. */
   mark: 'line' | 'bar'
   children: ReactNode
@@ -74,6 +108,7 @@ export function ChartFrame({
   series,
   height = 240,
   formatValue = formatNumber,
+  band,
   mark,
   className,
   children,
@@ -95,7 +130,7 @@ export function ChartFrame({
           Table
         </Button>
       </div>
-      {series.length > 1 && !showTable ? (
+      {series.length + (band ? 1 : 0) > 1 && !showTable ? (
         <ul className="m-0 mb-3 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-label text-fg-2">
           {series.map((item, position) => (
             <li key={item.key} className="flex items-center gap-1.5">
@@ -104,15 +139,23 @@ export function ChartFrame({
                 className={
                   item.reference
                     ? 'w-3 border-t border-dashed'
-                    : mark === 'line'
-                      ? 'h-0.5 w-3 rounded-pill bg-current'
-                      : 'size-2 rounded-micro bg-current'
+                    : item.mark === 'point'
+                      ? 'mx-0.5 size-2 rotate-45 bg-current'
+                      : mark === 'line'
+                        ? 'h-0.5 w-3 rounded-pill bg-current'
+                        : 'size-2 rounded-micro bg-current'
                 }
                 style={{ color: seriesColor(item, position) }}
               />
               {item.label}
             </li>
           ))}
+          {band ? (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-2.5 w-3 rounded-micro bg-muted/25" />
+              {band.label}
+            </li>
+          ) : null}
         </ul>
       ) : null}
       {showTable ? (
@@ -135,22 +178,34 @@ export function ChartFrame({
                     {item.label}
                   </th>
                 ))}
+                {band ? (
+                  <th scope="col" className="py-1.5 pl-4 text-right font-ui">
+                    {band.label}
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
-              {data.map((datum) => (
-                <tr key={String(datum[index])} className="border-b border-border-soft">
+              {data.map((datum, position) => (
+                <tr
+                  // Two values can have the same name, such as two tests on one day.
+                  // oxlint-disable-next-line react/no-array-index-key
+                  key={position}
+                  className="border-b border-border-soft"
+                >
                   <th scope="row" className="py-1.5 pr-4 text-left font-normal text-fg-2">
                     {datum[index]}
                   </th>
-                  {series.map((item) => {
-                    const value = datum[item.key]
-                    return (
-                      <td key={item.key} className="py-1.5 pl-4 text-right text-fg">
-                        {typeof value === 'number' ? formatValue(value) : '–'}
-                      </td>
-                    )
-                  })}
+                  {series.map((item) => (
+                    <td key={item.key} className="py-1.5 pl-4 text-right text-fg">
+                      {valueText(datum, item, formatValue)}
+                    </td>
+                  ))}
+                  {band ? (
+                    <td className="py-1.5 pl-4 text-right text-fg">
+                      {rangeText(datum, band.range, formatValue) ?? '–'}
+                    </td>
+                  ) : null}
                 </tr>
               ))}
             </tbody>
@@ -166,22 +221,31 @@ export function ChartFrame({
 }
 
 /** Lists every series at the hovered or focused position, values first. */
-export function renderTooltip(formatValue: (value: number) => string) {
+export function renderTooltip(
+  formatValue: (value: number) => string,
+  { series = [], band }: { series?: readonly FrameSeries[]; band?: ChartBand } = {},
+) {
+  const text = (item: TooltipContentProps['payload'][number]) => {
+    const datum = item.payload as ChartDatum
+    // The band has no field of its own.
+    if (band && item.name === band.label) return rangeText(datum, band.range, formatValue) ?? '–'
+    const own = series.find((entry) => entry.key === item.dataKey)
+    if (own) return valueText(datum, own, formatValue)
+    return typeof item.value === 'number' ? formatValue(item.value) : '–'
+  }
   return function ChartTooltip({ active, label, payload }: TooltipContentProps) {
     if (!active || payload.length === 0) return null
     return (
       <div className="rounded-sm border border-border bg-surface px-3 py-2 font-body text-label shadow-raised">
         <div className="mb-1 text-muted">{label}</div>
         {payload.map((item) => (
-          <div key={String(item.dataKey)} className="flex items-center gap-2">
+          <div key={String(item.name)} className="flex items-center gap-2">
             <span
               aria-hidden="true"
               className="h-0.5 w-3 rounded-pill"
               style={{ backgroundColor: item.color }}
             />
-            <span className="font-strong text-fg">
-              {typeof item.value === 'number' ? formatValue(item.value) : '–'}
-            </span>
+            <span className="font-strong text-fg">{text(item)}</span>
             <span className="text-fg-2">{item.name}</span>
           </div>
         ))}
