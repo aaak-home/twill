@@ -3,6 +3,8 @@
 React components for the [twill design system](https://claude.ai/artifact/SHBerwabUu4g1vwVSTsxVr),
 built with Tailwind CSS 4, Radix UI and TypeScript, in a dark and a light theme.
 
+See every component in [Storybook](https://twill.aaak.app).
+
 ## Install
 
 The package is on GitHub Packages, which needs a token even for reading. Add this `.npmrc` to the
@@ -128,6 +130,16 @@ Both themes are in the design system, with the same colour values as here.
 
 Change `version` in `package.json` and merge to the default branch. CI publishes any version that is
 not on GitHub Packages yet.
+
+## Deploy
+
+Every push to the default branch that passes the checks puts Storybook on <https://twill.aaak.app>.
+To deploy again without a commit, run the **CI** workflow by hand on that branch. Pull requests do not
+deploy.
+
+The workflow needs the repository secret `VERCEL_TOKEN`, and the repository variables `VERCEL_ORG_ID`
+and `VERCEL_PROJECT_ID`. The domain is set in the Vercel project, under **Settings → Domains**.
+`vercel.json` turns off Vercel's own Git deployments, so each commit deploys once.
 
 ## Licence
 

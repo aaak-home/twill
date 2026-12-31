@@ -5,3 +5,4 @@ storybook-static
 *.tgz
 .vitest-attachments
 __screenshots__
+.vercel
