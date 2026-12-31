@@ -111,8 +111,7 @@ designed here from its tokens and brand book.
 `src/styles/theme.css` is a hand copy of the system's `tokens.json`, plus values that only its brand
 book states. Update it when the tokens change.
 
-Both themes are in the design system, with the same colour values as here. The exception is `ai`, a
-violet for what a model wrote, which was added here.
+Both themes are in the design system, with the same colour values as here.
 
 ## Develop
 
