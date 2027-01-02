@@ -1,7 +1,15 @@
-import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
+import { type RenderLink, renderAnchor } from '../lib/render-link'
 import { IconButton } from './icon-button'
 
 export interface NavLink {
@@ -11,34 +19,24 @@ export interface NavLink {
   current?: boolean
 }
 
-export interface NavBarProps {
+export interface NavBarProps extends Omit<ComponentProps<'header'>, 'children'> {
   /** Logo or name. Default: the name twill in plain type. */
   brand?: ReactNode
   /** Default "/". */
   brandHref?: string
-  links?: NavLink[]
+  links?: readonly NavLink[]
   /** Right-hand slot: SearchTrigger and Buttons. */
   actions?: ReactNode
   /** Accessible name of the navigation. Default "Main". */
   label?: string
-  /** Renders each link, for a router's Link. Spread the props it receives. */
-  renderLink?: (props: {
-    href: string
-    className: string
-    'aria-current': 'page' | undefined
-    children: ReactNode
-  }) => ReactNode
-  className?: string
+  /** Renders each link and the brand, for a router's Link. Spread the props it receives. */
+  renderLink?: RenderLink
 }
 
 const linkClasses =
-  'focus-ring rounded-[4px] text-caption font-ui text-fg-2 no-underline transition-colors hover:text-fg aria-[current=page]:text-fg motion-reduce:transition-none max-[769px]:block max-[769px]:py-3 max-[769px]:text-sm'
+  'focus-ring rounded-xs text-caption font-ui text-fg-2 no-underline transition-colors hover:text-fg aria-[current=page]:text-fg motion-reduce:transition-none max-[769px]:block max-[769px]:py-3 max-[769px]:text-sm'
 
-const noLinks: NavLink[] = []
-
-const renderAnchor: NonNullable<NavBarProps['renderLink']> = ({ children, ...props }) => (
-  <a {...props}>{children}</a>
-)
+const noLinks: readonly NavLink[] = []
 
 /** The sticky page header. Links and actions move behind a menu button at 768px and narrower. */
 export function NavBar({
@@ -48,13 +46,19 @@ export function NavBar({
   actions,
   label = 'Main',
   renderLink = renderAnchor,
+  onKeyDown,
   className,
+  ...props
 }: NavBarProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const menuId = useId()
 
-  function handleKeyDown(event: KeyboardEvent) {
+  // A router changes the page without a reload, which would leave the menu open.
+  const closeMenu = () => setOpen(false)
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    onKeyDown?.(event)
     if (event.key === 'Escape' && open) {
       setOpen(false)
       toggleRef.current?.focus()
@@ -65,16 +69,17 @@ export function NavBar({
     // Only listens for Escape bubbling up from the menu's own controls.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <header
+      {...props}
       className={cn('sticky top-0 z-10 border-b border-border-soft bg-panel font-body', className)}
       onKeyDown={handleKeyDown}
     >
       <div className="mx-auto flex min-h-14 max-w-page items-center gap-6 px-6 max-[769px]:flex-wrap max-[769px]:gap-0 max-[769px]:px-4 max-[769px]:py-3">
-        <a
-          href={brandHref}
-          className="focus-ring rounded-[4px] text-base font-strong text-fg no-underline"
-        >
-          {brand}
-        </a>
+        {renderLink({
+          href: brandHref,
+          className: 'focus-ring rounded-xs text-base font-strong text-fg no-underline',
+          onClick: closeMenu,
+          children: brand,
+        })}
         <IconButton
           ref={toggleRef}
           label={open ? 'Close menu' : 'Open menu'}
@@ -100,6 +105,7 @@ export function NavBar({
                     href: link.href,
                     className: linkClasses,
                     'aria-current': link.current ? 'page' : undefined,
+                    onClick: closeMenu,
                     children: link.label,
                   })}
                 </li>

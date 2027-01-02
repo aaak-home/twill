@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { StatusMark } from '../components/status'
 import { cn } from '../lib/cn'
@@ -13,7 +13,7 @@ export interface FlowStation {
   bottleneck?: boolean
 }
 
-export interface FlowBarProps {
+export interface FlowBarProps extends Omit<ComponentProps<'section'>, 'children' | 'onSelect'> {
   /** Accessible name. Default "Flow". */
   label?: string
   stations: readonly FlowStation[]
@@ -21,7 +21,6 @@ export interface FlowBarProps {
   selected?: string | null
   /** Makes the stations buttons. Gets null when the chosen one is clicked again. */
   onSelect?: (id: string | null) => void
-  className?: string
 }
 
 /** The stations of the line in order, with how much work is at each and where it is stuck. */
@@ -31,63 +30,69 @@ export function FlowBar({
   selected = null,
   onSelect,
   className,
+  ...props
 }: FlowBarProps) {
   return (
-    <ol
+    <section
+      {...props}
       aria-label={label}
-      className={cn('m-0 flex list-none overflow-x-auto p-1 font-body', className)}
+      // It scrolls sideways. Without buttons inside, the keyboard could not reach it.
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={onSelect ? undefined : 0}
+      className={cn('focus-ring overflow-x-auto rounded-md font-body', className)}
     >
-      {stations.map((station) => {
-        const classes = cn(
-          'block w-full rounded-md border border-border bg-card px-3 py-2 text-left',
-          station.bottleneck &&
-            'border-warn-text shadow-[0_0_14px_color-mix(in_srgb,var(--color-warn)_28%,transparent)]',
-          selected === station.id && 'border-accent-text bg-tint/8',
-        )
-        const content = (
-          <>
-            <span className="flex items-center justify-between gap-3 text-caption font-ui text-fg">
-              <span className="truncate">{station.label}</span>
-              <span className="tabular-nums">{station.count}</span>
-            </span>
-            <span className="mt-0.5 flex min-h-[1.4em] items-center justify-between gap-2 text-label whitespace-nowrap text-muted">
-              <span>{station.detail}</span>
-              {station.bottleneck ? (
-                <span className="inline-flex items-center gap-1 text-warn-text">
-                  <StatusMark tone="warn" className="size-2" />
-                  Bottleneck
-                </span>
-              ) : null}
-            </span>
-          </>
-        )
-        return (
-          <li key={station.id} className="group flex min-w-48 flex-1 items-center last:min-w-43">
-            {onSelect ? (
-              <button
-                type="button"
-                aria-pressed={selected === station.id}
-                onClick={() => onSelect(selected === station.id ? null : station.id)}
-                className={cn(
-                  classes,
-                  'focus-ring cursor-pointer transition-colors hover:bg-tint/5 motion-reduce:transition-none',
-                )}
+      <ol aria-label={label} className="m-0 flex list-none p-1">
+        {stations.map((station) => {
+          const classes = cn(
+            'block w-full rounded-md border border-border bg-card px-3 py-2 text-left',
+            station.bottleneck && 'border-warn-text shadow-glow-warn',
+            selected === station.id && 'border-accent-text bg-tint/8',
+          )
+          const content = (
+            <>
+              <span className="flex items-center justify-between gap-3 text-caption font-ui text-fg">
+                <span className="truncate">{station.label}</span>
+                <span className="tabular-nums">{station.count}</span>
+              </span>
+              <span className="mt-0.5 flex min-h-[1.4em] items-center justify-between gap-2 text-label whitespace-nowrap text-muted">
+                <span>{station.detail}</span>
+                {station.bottleneck ? (
+                  <span className="inline-flex items-center gap-1 text-warn-text">
+                    <StatusMark tone="warn" className="size-2" />
+                    Bottleneck
+                  </span>
+                ) : null}
+              </span>
+            </>
+          )
+          return (
+            <li key={station.id} className="group flex min-w-48 flex-1 items-center last:min-w-43">
+              {onSelect ? (
+                <button
+                  type="button"
+                  aria-pressed={selected === station.id}
+                  onClick={() => onSelect(selected === station.id ? null : station.id)}
+                  className={cn(
+                    classes,
+                    'focus-ring cursor-pointer transition-colors hover:bg-tint/5 motion-reduce:transition-none',
+                  )}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className={classes}>{content}</div>
+              )}
+              <svg
+                viewBox="0 0 20 10"
+                aria-hidden="true"
+                className="w-5 shrink-0 text-muted group-last:hidden"
               >
-                {content}
-              </button>
-            ) : (
-              <div className={classes}>{content}</div>
-            )}
-            <svg
-              viewBox="0 0 20 10"
-              aria-hidden="true"
-              className="w-5 shrink-0 text-muted group-last:hidden"
-            >
-              <path d="M3 5h13M12.5 1.5 16 5l-3.5 3.5" fill="none" stroke="currentColor" />
-            </svg>
-          </li>
-        )
-      })}
-    </ol>
+                <path d="M3 5h13M12.5 1.5 16 5l-3.5 3.5" fill="none" stroke="currentColor" />
+              </svg>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }

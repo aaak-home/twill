@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { type ComponentProps, useCallback, useSyncExternalStore } from 'react'
 
 export type Instant = Date | string | number
 
@@ -40,15 +40,14 @@ function useTicking(read: () => string): string {
   return useSyncExternalStore(subscribe, read, read)
 }
 
-export interface ElapsedProps {
+export interface ElapsedProps extends Omit<ComponentProps<'span'>, 'children'> {
   since: Instant
   /** Stops the clock, for work that has ended. */
   until?: Instant
-  className?: string
 }
 
 /** Time since a moment. Keeps counting until `until` is set. */
-export function Elapsed({ since, until, className }: ElapsedProps) {
+export function Elapsed({ since, until, className, ...props }: ElapsedProps) {
   const start = toMs(since)
   const end = until === undefined ? undefined : toMs(until)
   const text = useTicking(
@@ -56,21 +55,25 @@ export function Elapsed({ since, until, className }: ElapsedProps) {
   )
   return (
     // The server's clock can differ from the browser's by a tick.
-    <span suppressHydrationWarning className={className}>
+    <span {...props} suppressHydrationWarning className={className}>
       {text}
     </span>
   )
 }
 
-export interface RemainingProps {
+export interface RemainingProps extends Omit<ComponentProps<'span'>, 'children'> {
   until: Instant
   /** Shown once the moment has passed. Default "Expired". */
   expiredLabel?: string
-  className?: string
 }
 
 /** Time left until a deadline. */
-export function Remaining({ until, expiredLabel = 'Expired', className }: RemainingProps) {
+export function Remaining({
+  until,
+  expiredLabel = 'Expired',
+  className,
+  ...props
+}: RemainingProps) {
   const end = toMs(until)
   const text = useTicking(
     useCallback(() => {
@@ -79,7 +82,7 @@ export function Remaining({ until, expiredLabel = 'Expired', className }: Remain
     }, [end, expiredLabel]),
   )
   return (
-    <span suppressHydrationWarning className={className}>
+    <span {...props} suppressHydrationWarning className={className}>
       {text}
     </span>
   )

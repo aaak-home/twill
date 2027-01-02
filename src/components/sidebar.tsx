@@ -1,8 +1,10 @@
 import { Dialog as Primitive } from 'radix-ui'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
+import { renderAnchor, type RenderLinkProps } from '../lib/render-link'
+import { overlayClasses } from './floating'
 import { IconButton, type IconButtonProps } from './icon-button'
 import { softTone } from './soft-tone'
 
@@ -27,7 +29,8 @@ export interface SidebarSection {
   links: readonly SidebarLink[]
 }
 
-export interface SidebarProps {
+/** Other props go to the sidebar of wide screens, not to the one that slides in. */
+export interface SidebarProps extends Omit<ComponentProps<'aside'>, 'children'> {
   sections: readonly SidebarSection[]
   /** On top, such as a ProfileSwitcher or a logo. */
   header?: ReactNode
@@ -41,19 +44,8 @@ export interface SidebarProps {
   /** Accessible name of the navigation. Default "Main". */
   label?: string
   /** Renders each link, for a router's Link. Spread the props it receives. */
-  renderLink?: (props: {
-    href: string
-    className: string
-    'aria-current': 'page' | undefined
-    onClick: () => void
-    children: ReactNode
-  }) => ReactNode
-  className?: string
+  renderLink?: (props: RenderLinkProps & { onClick: () => void }) => ReactNode
 }
-
-const renderAnchor: NonNullable<SidebarProps['renderLink']> = ({ children, ...props }) => (
-  <a {...props}>{children}</a>
-)
 
 const linkClasses = [
   'focus-ring flex min-h-8 items-center gap-2.5 rounded-sm px-2.5 text-caption font-ui text-muted no-underline',
@@ -61,7 +53,10 @@ const linkClasses = [
   'aria-[current=page]:bg-tint/8 aria-[current=page]:text-fg',
 ].join(' ')
 
-type ContentProps = Omit<SidebarProps, 'open' | 'onOpenChange' | 'className'> & {
+type ContentProps = Pick<
+  SidebarProps,
+  'sections' | 'header' | 'search' | 'footer' | 'label' | 'renderLink'
+> & {
   onNavigate: () => void
   close?: ReactNode
 }
@@ -111,7 +106,7 @@ function Content({
                           <span
                             className={cn(
                               'shrink-0 text-label tabular-nums',
-                              link.highlight && ['rounded-[4px] border px-1.5', softTone.warn],
+                              link.highlight && ['rounded-xs border px-1.5', softTone.warn],
                             )}
                           >
                             <span aria-hidden={link.countLabel ? true : undefined}>
@@ -142,7 +137,19 @@ const panelClasses = 'flex-col border-r border-border bg-panel font-body text-fg
  * Navigation down the left side of an app. Put it first in a flex row, before the page. Below
  * 1024px it leaves the page and slides in from the left; open it there with a SidebarToggle.
  */
-export function Sidebar({ open, onOpenChange, className, ...props }: SidebarProps) {
+export function Sidebar({
+  sections,
+  header,
+  search,
+  footer,
+  label = 'Main',
+  renderLink,
+  open,
+  onOpenChange,
+  className,
+  ...props
+}: SidebarProps) {
+  const content = { sections, header, search, footer, label, renderLink }
   const previousFocus = useRef<Element | null>(null)
   const close = () => onOpenChange(false)
 
@@ -161,13 +168,14 @@ export function Sidebar({ open, onOpenChange, className, ...props }: SidebarProp
   return (
     <>
       <aside
+        {...props}
         className={cn('sticky top-0 hidden h-dvh w-58 shrink-0 lg:flex', panelClasses, className)}
       >
-        <Content {...props} onNavigate={close} />
+        <Content {...content} onNavigate={close} />
       </aside>
       <Primitive.Root open={open} onOpenChange={onOpenChange}>
         <Primitive.Portal>
-          <Primitive.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in motion-reduce:animate-none! lg:hidden" />
+          <Primitive.Overlay className={cn(overlayClasses, 'lg:hidden')} />
           <Primitive.Content
             aria-describedby={undefined}
             // The toggle is not a Radix trigger, so the focus is returned by hand.
@@ -180,14 +188,14 @@ export function Sidebar({ open, onOpenChange, className, ...props }: SidebarProp
             }}
             className={cn(
               'fixed inset-y-0 left-0 z-50 flex w-70 max-w-[calc(100vw-3rem)] shadow-dialog outline-none lg:hidden',
-              'data-[state=closed]:animate-slide-out-left data-[state=open]:animate-slide-in-left motion-reduce:animate-none!',
+              'motion-safe:data-[state=closed]:animate-slide-out-left motion-safe:data-[state=open]:animate-slide-in-left',
               panelClasses,
               className,
             )}
           >
-            <Primitive.Title className="sr-only">{props.label ?? 'Main'}</Primitive.Title>
+            <Primitive.Title className="sr-only">{label}</Primitive.Title>
             <Content
-              {...props}
+              {...content}
               onNavigate={close}
               close={
                 <Primitive.Close asChild>

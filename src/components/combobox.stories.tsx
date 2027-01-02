@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { type ComponentProps, useState } from 'react'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 
+import { Button } from './button'
 import { Combobox } from './combobox'
 
 const meta = {
@@ -77,3 +79,37 @@ export const Open: Story = {
 }
 export const WithError: Story = { args: { error: 'Choose a skill.' } }
 export const Disabled: Story = { args: { disabled: true } }
+
+function Clearable(args: ComponentProps<typeof Combobox>) {
+  const [value, setValue] = useState<string | null>('matrices')
+  return (
+    <form className="grid gap-3">
+      <Combobox {...args} required value={value} onValueChange={setValue} />
+      <Button onClick={() => setValue(null)}>Clear</Button>
+      <Button type="submit">Save</Button>
+    </form>
+  )
+}
+
+export const ControlledAndRequired: Story = {
+  render: (args) => <Clearable {...args} />,
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole('combobox', { name: 'Skill' })
+    const form = field.closest('form')!
+    await expect(field).toHaveTextContent('Figure matrices')
+    await expect(form.checkValidity()).toBe(true)
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
+    await expect(field).toHaveTextContent('Select…')
+    await expect(form.checkValidity()).toBe(false)
+
+    // The browser points at the missing field, which hands the focus to the visible one.
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(field).toHaveFocus())
+    await userEvent.keyboard('{ArrowDown}')
+    const search = await screen.findByRole('combobox', { name: 'Search skills…' })
+    await waitFor(() => expect(search).toHaveFocus())
+    await userEvent.keyboard('{Enter}')
+    await closed()
+    await expect(field).toHaveTextContent('Verbal analogies')
+  },
+}

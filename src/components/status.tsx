@@ -4,11 +4,10 @@ import { cn } from '../lib/cn'
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warn' | 'danger'
 
-export interface StatusMarkProps {
+export interface StatusMarkProps extends Omit<ComponentProps<'svg'>, 'children'> {
   tone: Tone
   /** Pulses gently, to show that work is going on now. */
   live?: boolean
-  className?: string
 }
 
 const markColor: Record<Tone, string> = {
@@ -46,9 +45,10 @@ const markShape: Record<Tone, ReactNode> = {
 }
 
 /** The bare mark, without text. Decorative: put the status in words beside it. */
-export function StatusMark({ tone, live = false, className }: StatusMarkProps) {
+export function StatusMark({ tone, live = false, className, ...props }: StatusMarkProps) {
   return (
     <svg
+      {...props}
       viewBox="0 0 10 10"
       aria-hidden="true"
       className={cn(

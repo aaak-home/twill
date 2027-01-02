@@ -33,6 +33,21 @@ type Story = StoryObj<typeof meta>
 export const Desktop: Story = { globals: { viewport: { value: undefined } } }
 
 export const Mobile: Story = {
+  args: {
+    // As a router's Link does, it stays on the page.
+    renderLink: ({ children, href, onClick, ...link }) => (
+      <a
+        {...link}
+        href={href}
+        onClick={(event) => {
+          event.preventDefault()
+          onClick?.(event)
+        }}
+      >
+        {children}
+      </a>
+    ),
+  },
   globals: { viewport: { value: 'mobile1' } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link', { name: 'Pricing' })).toBeNull()
@@ -41,6 +56,25 @@ export const Mobile: Story = {
     await userEvent.keyboard('{Escape}')
     await expect(canvas.queryByRole('link', { name: 'Pricing' })).toBeNull()
     await expect(canvas.getByRole('button', { name: 'Open menu' })).toHaveFocus()
+
+    // A router follows the link without a reload, so the menu has to close by itself.
     await userEvent.keyboard('{Enter}')
+    await userEvent.click(canvas.getByRole('link', { name: 'Pricing' }))
+    await expect(canvas.queryByRole('link', { name: 'Pricing' })).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }))
+  },
+}
+
+export const RouterLinks: Story = {
+  args: {
+    renderLink: ({ children, ...link }) => (
+      <a {...link} data-router="true">
+        {children}
+      </a>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link', { name: 'twill' })).toHaveAttribute('data-router')
+    await expect(canvas.getByRole('link', { name: 'Product' })).toHaveAttribute('data-router')
   },
 }

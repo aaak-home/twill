@@ -8,7 +8,7 @@ export interface FileFieldProps
 
 /** Picks a file, or takes one that is dropped on it. */
 export function FileField({ label, hint, error, id, className, ...props }: FileFieldProps) {
-  const field = useField({ hint, error }, id)
+  const field = useField({ hint, error }, id, props)
   return (
     <FieldFrame field={field} label={label} hint={hint} error={error} className={className}>
       <input

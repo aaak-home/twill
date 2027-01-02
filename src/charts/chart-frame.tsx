@@ -1,8 +1,8 @@
-import { type ReactNode, useId, useState } from 'react'
+import { type ComponentProps, type ReactNode, useId, useState } from 'react'
 import { ResponsiveContainer, type TooltipContentProps } from 'recharts'
 
-import { Button } from '../components/button'
 import { cn } from '../lib/cn'
+import { chartPlaceholder, type ChartStateProps, TableToggle } from './chart-parts'
 
 export type ChartDatum = Record<string, string | number | null>
 
@@ -17,7 +17,8 @@ export interface ChartSeries {
   color?: 1 | 2 | 3 | 4 | 5 | 6
 }
 
-export interface ChartProps {
+export interface ChartProps
+  extends Omit<ComponentProps<'figure'>, 'title' | 'children'>, ChartStateProps {
   /** What the chart shows. Also its accessible name. */
   title: string
   description?: ReactNode
@@ -28,8 +29,12 @@ export interface ChartProps {
   series: readonly ChartSeries[]
   /** Height of the plot in pixels. Default 240. */
   height?: number
+  /** Default: a number in US English, with at most two decimals. */
   formatValue?: (value: number) => string
-  className?: string
+  /** Text of the button that shows the table. Default "Table". */
+  tableLabel?: string
+  /** What the first column of the table holds, for screen readers. Default "Position". */
+  indexLabel?: string
 }
 
 const defaultFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
@@ -110,13 +115,25 @@ export function ChartFrame({
   formatValue = formatNumber,
   band,
   mark,
+  tableLabel = 'Table',
+  indexLabel = 'Position',
+  loading,
+  loadingLabel,
+  empty,
   className,
   children,
+  ...props
 }: ChartFrameProps) {
   const [showTable, setShowTable] = useState(false)
   const titleId = useId()
+  const placeholder = chartPlaceholder({ loading, loadingLabel, empty }, data.length === 0, height)
   return (
-    <figure aria-labelledby={titleId} className={cn('m-0 font-body text-fg-2', className)}>
+    <figure
+      {...props}
+      aria-busy={loading || undefined}
+      aria-labelledby={titleId}
+      className={cn('m-0 font-body text-fg-2', className)}
+    >
       <div className="mb-4 flex items-start justify-between gap-4">
         <figcaption>
           <span id={titleId} className="block text-small font-strong text-fg">
@@ -126,11 +143,16 @@ export function ChartFrame({
             <span className="block text-caption text-muted">{description}</span>
           ) : null}
         </figcaption>
-        <Button variant="toolbar" pressed={showTable} onClick={() => setShowTable(!showTable)}>
-          Table
-        </Button>
+        {placeholder ? null : (
+          <TableToggle
+            title={title}
+            label={tableLabel}
+            pressed={showTable}
+            onPressedChange={setShowTable}
+          />
+        )}
       </div>
-      {series.length + (band ? 1 : 0) > 1 && !showTable ? (
+      {series.length + (band ? 1 : 0) > 1 && !showTable && !placeholder ? (
         <ul className="m-0 mb-3 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-label text-fg-2">
           {series.map((item, position) => (
             <li key={item.key} className="flex items-center gap-1.5">
@@ -158,64 +180,65 @@ export function ChartFrame({
           ) : null}
         </ul>
       ) : null}
-      {showTable ? (
-        <section
-          className="focus-ring overflow-auto rounded-sm"
-          style={{ maxHeight: height }}
-          aria-labelledby={titleId}
-          // The table scrolls, so the keyboard must be able to reach it.
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-        >
-          <table className="w-full border-collapse text-caption tabular-nums">
-            <thead>
-              <tr className="border-b border-border text-muted">
-                <th scope="col" className="py-1.5 pr-4 text-left font-ui">
-                  <span className="sr-only">Position</span>
-                </th>
-                {series.map((item) => (
-                  <th key={item.key} scope="col" className="py-1.5 pl-4 text-right font-ui">
-                    {item.label}
-                  </th>
-                ))}
-                {band ? (
-                  <th scope="col" className="py-1.5 pl-4 text-right font-ui">
-                    {band.label}
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((datum, position) => (
-                <tr
-                  // Two values can have the same name, such as two tests on one day.
-                  // oxlint-disable-next-line react/no-array-index-key
-                  key={position}
-                  className="border-b border-border-soft"
-                >
-                  <th scope="row" className="py-1.5 pr-4 text-left font-normal text-fg-2">
-                    {datum[index]}
+      {placeholder ??
+        (showTable ? (
+          <section
+            className="focus-ring overflow-auto rounded-sm"
+            style={{ maxHeight: height }}
+            aria-labelledby={titleId}
+            // The table scrolls, so the keyboard must be able to reach it.
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+          >
+            <table className="w-full border-collapse text-caption tabular-nums">
+              <thead>
+                <tr className="border-b border-border text-muted">
+                  <th scope="col" className="py-1.5 pr-4 text-left font-ui">
+                    <span className="sr-only">{indexLabel}</span>
                   </th>
                   {series.map((item) => (
-                    <td key={item.key} className="py-1.5 pl-4 text-right text-fg">
-                      {valueText(datum, item, formatValue)}
-                    </td>
+                    <th key={item.key} scope="col" className="py-1.5 pl-4 text-right font-ui">
+                      {item.label}
+                    </th>
                   ))}
                   {band ? (
-                    <td className="py-1.5 pl-4 text-right text-fg">
-                      {rangeText(datum, band.range, formatValue) ?? '–'}
-                    </td>
+                    <th scope="col" className="py-1.5 pl-4 text-right font-ui">
+                      {band.label}
+                    </th>
                   ) : null}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ) : (
-        <ResponsiveContainer width="100%" height={height}>
-          {children}
-        </ResponsiveContainer>
-      )}
+              </thead>
+              <tbody>
+                {data.map((datum, position) => (
+                  <tr
+                    // Two values can have the same name, such as two tests on one day.
+                    // oxlint-disable-next-line react/no-array-index-key
+                    key={position}
+                    className="border-b border-border-soft"
+                  >
+                    <th scope="row" className="py-1.5 pr-4 text-left font-normal text-fg-2">
+                      {datum[index]}
+                    </th>
+                    {series.map((item) => (
+                      <td key={item.key} className="py-1.5 pl-4 text-right text-fg">
+                        {valueText(datum, item, formatValue)}
+                      </td>
+                    ))}
+                    {band ? (
+                      <td className="py-1.5 pl-4 text-right text-fg">
+                        {rangeText(datum, band.range, formatValue) ?? '–'}
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ) : (
+          <ResponsiveContainer width="100%" height={height}>
+            {children}
+          </ResponsiveContainer>
+        ))}
     </figure>
   )
 }

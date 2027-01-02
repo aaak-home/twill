@@ -24,3 +24,17 @@ export const Link: Story = {
     await expect(canvas.getByRole('link')).toHaveAttribute('href', '#cycles')
   },
 }
+export const RouterLink: Story = {
+  args: {
+    href: '#cycles',
+    renderLink: ({ children, ...link }) => (
+      <a {...link} data-router="true">
+        {children}
+      </a>
+    ),
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('link')).toHaveAttribute('data-router')
+    await expect(canvas.getByRole('link')).toHaveClass('focus-ring')
+  },
+}

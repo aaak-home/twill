@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
 
@@ -8,7 +10,7 @@ export interface QuestionMapItem {
   flagged?: boolean
 }
 
-export interface QuestionMapProps {
+export interface QuestionMapProps extends Omit<ComponentProps<'div'>, 'children' | 'onSelect'> {
   questions: readonly QuestionMapItem[]
   /** Id of the question on screen. */
   current: string
@@ -17,7 +19,6 @@ export interface QuestionMapProps {
   label?: string
   /** Default 5. */
   columns?: number
-  className?: string
 }
 
 /** Every question of a set, to see what is left and jump to it. Put it in a PopoverContent. */
@@ -28,9 +29,10 @@ export function QuestionMap({
   label = 'Questions',
   columns = 5,
   className,
+  ...props
 }: QuestionMapProps) {
   return (
-    <div className={cn('font-body', className)}>
+    <div {...props} className={cn('font-body', className)}>
       <ol
         aria-label={label}
         className="m-0 grid list-none gap-2 p-0"

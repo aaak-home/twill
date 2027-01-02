@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Status, type Tone } from './status'
@@ -15,46 +15,73 @@ export interface ScorecardRow {
   result: 'met' | 'close' | 'missed' | 'unknown'
 }
 
-export interface ScorecardProps {
+export interface ScorecardLabels {
+  metric: string
+  current: string
+  target: string
+  result: string
+  met: string
+  close: string
+  missed: string
+  unknown: string
+  /** Beside the heading, such as "3 of 4 met". */
+  summary: (met: number, total: number) => string
+}
+
+export interface ScorecardProps extends Omit<ComponentProps<'table'>, 'children'> {
   /** What is being judged, such as "Ready for the unattended lane". */
   label: string
   rows: readonly ScorecardRow[]
-  className?: string
+  /** The fixed words. Default: in English. */
+  labels?: Partial<ScorecardLabels>
 }
 
-const results: Record<ScorecardRow['result'], { tone: Tone; text: string }> = {
-  met: { tone: 'success', text: 'Met' },
-  close: { tone: 'warn', text: 'Close' },
-  missed: { tone: 'danger', text: 'Missed' },
-  unknown: { tone: 'neutral', text: 'No data' },
+const tones: Record<ScorecardRow['result'], Tone> = {
+  met: 'success',
+  close: 'warn',
+  missed: 'danger',
+  unknown: 'neutral',
+}
+
+const defaultLabels: ScorecardLabels = {
+  metric: 'Metric',
+  current: 'Current',
+  target: 'Target',
+  result: 'Result',
+  met: 'Met',
+  close: 'Close',
+  missed: 'Missed',
+  unknown: 'No data',
+  summary: (met, total) => `${met} of ${total} met`,
 }
 
 const head = 'py-2 pr-4 text-left font-ui text-muted last:pr-0'
 
 /** Metrics against their targets, to support a decision such as a promotion. */
-export function Scorecard({ label, rows, className }: ScorecardProps) {
+export function Scorecard({ label, rows, labels, className, ...props }: ScorecardProps) {
+  const text = { ...defaultLabels, ...labels }
   const met = rows.filter((row) => row.result === 'met').length
   return (
-    <table className={cn('w-full border-collapse font-body text-caption', className)}>
+    <table {...props} className={cn('w-full border-collapse font-body text-caption', className)}>
       <caption className="mb-2 text-left text-small font-strong text-fg">
         {label}{' '}
         <span className="ml-1 text-caption font-normal text-muted">
-          {met} of {rows.length} met
+          {text.summary(met, rows.length)}
         </span>
       </caption>
       <thead>
         <tr className="border-b border-border">
           <th scope="col" className={head}>
-            Metric
+            {text.metric}
           </th>
           <th scope="col" className={head}>
-            Current
+            {text.current}
           </th>
           <th scope="col" className={head}>
-            Target
+            {text.target}
           </th>
           <th scope="col" className={head}>
-            Result
+            {text.result}
           </th>
         </tr>
       </thead>
@@ -70,7 +97,7 @@ export function Scorecard({ label, rows, className }: ScorecardProps) {
             <td className="py-2 pr-4 text-fg tabular-nums">{row.value ?? '–'}</td>
             <td className="py-2 pr-4 text-fg-2 tabular-nums">{row.target}</td>
             <td className="py-2">
-              <Status tone={results[row.result].tone}>{results[row.result].text}</Status>
+              <Status tone={tones[row.result]}>{text[row.result]}</Status>
             </td>
           </tr>
         ))}

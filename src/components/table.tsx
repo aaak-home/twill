@@ -1,6 +1,7 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { Children, type ComponentProps, type ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { Skeleton } from './skeleton'
 
 export interface TableColumn {
   id: string
@@ -11,18 +12,23 @@ export interface TableColumn {
   hideLabel?: boolean
 }
 
-export interface TableProps {
+export interface TableProps extends Omit<ComponentProps<'section'>, 'children'> {
   /** What the rows are. Also the accessible name. */
   label: string
   /** Shows the label above the table. */
   showLabel?: boolean
   columns: readonly TableColumn[]
-  /** Shown in place of the rows, such as an EmptyState. */
+  /** Shown when there are no rows, such as an EmptyState. */
   empty?: ReactNode
+  /** Shows placeholder rows while the first data loads. */
+  loading?: boolean
+  /** Said to screen readers while it loads. Default "Loading…". */
+  loadingLabel?: string
   /** TableRow elements. */
   children?: ReactNode
-  className?: string
 }
+
+const placeholderRows = [0, 1, 2]
 
 /** Rows of data with the same fields. It scrolls sideways when it is too wide. */
 export function Table({
@@ -30,12 +36,18 @@ export function Table({
   showLabel = false,
   columns,
   empty,
+  loading = false,
+  loadingLabel = 'Loading…',
   children,
   className,
+  ...props
 }: TableProps) {
+  const hasRows = Children.toArray(children).length > 0
   return (
     <section
+      {...props}
       aria-label={label}
+      aria-busy={loading || undefined}
       // The table can scroll, so the keyboard must be able to reach it.
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
       tabIndex={0}
@@ -72,15 +84,28 @@ export function Table({
           </tr>
         </thead>
         <tbody>
-          {empty ? (
+          {loading ? (
+            placeholderRows.map((row) => (
+              <TableRow key={row}>
+                {columns.map((column, position) => (
+                  <TableCell key={column.id}>
+                    {row === 0 && position === 0 ? (
+                      <span className="sr-only">{loadingLabel}</span>
+                    ) : null}
+                    <Skeleton />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : hasRows ? (
+            children
+          ) : empty ? (
             <tr>
               <td colSpan={columns.length} className="text-muted">
                 {empty}
               </td>
             </tr>
-          ) : (
-            children
-          )}
+          ) : null}
         </tbody>
       </table>
     </section>

@@ -1,9 +1,16 @@
-import { type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
 
-export interface LineReaderProps {
+export interface LineReaderProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Shows the band over the content. */
   active: boolean
   children: ReactNode
@@ -11,7 +18,6 @@ export interface LineReaderProps {
   bandHeight?: number
   /** Accessible name of the handle. Default "Line reader". */
   label?: string
-  className?: string
 }
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
@@ -26,12 +32,13 @@ export function LineReader({
   bandHeight = 48,
   label = 'Line reader',
   className,
+  ...props
 }: LineReaderProps) {
-  const root = useRef<HTMLDivElement>(null)
+  const band = useRef<HTMLDivElement>(null)
   // Distance from the pointer to the top of the band while it is dragged.
   const grab = useRef<number | null>(null)
   const [share, setShare] = useState(0)
-  const range = () => Math.max(1, (root.current?.offsetHeight ?? 0) - bandHeight)
+  const range = () => Math.max(1, (band.current?.parentElement?.offsetHeight ?? 0) - bandHeight)
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -62,10 +69,11 @@ export function LineReader({
   }
 
   return (
-    <div ref={root} className={cn('relative', className)}>
+    <div {...props} className={cn('relative', className)}>
       {children}
       {active ? (
         <div
+          ref={band}
           className="pointer-events-none absolute inset-x-0 z-1 flex items-center justify-end border-y border-accent-text bg-accent/12"
           style={{ height: bandHeight, top: `calc((100% - ${bandHeight}px) * ${share})` }}
         >

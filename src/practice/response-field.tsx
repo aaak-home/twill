@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { Button } from '../components/button'
 import { Status } from '../components/status'
 import { TextField } from '../components/text-field'
 import { cn } from '../lib/cn'
 
-export interface ResponseFieldProps {
+export interface ResponseFieldProps extends Omit<ComponentProps<'form'>, 'children' | 'onSubmit'> {
   /** Visible label, such as "Fraction or decimal". */
   label: ReactNode
   value: string
@@ -21,7 +21,6 @@ export interface ResponseFieldProps {
   hint?: ReactNode
   placeholder?: string
   maxLength?: number
-  className?: string
 }
 
 /** An answer the student writes, such as a fraction. Your app decides whether it is right. */
@@ -37,10 +36,12 @@ export function ResponseField({
   placeholder,
   maxLength,
   className,
+  ...props
 }: ResponseFieldProps) {
   const canCheck = value.trim() !== '' && !checking
   return (
     <form
+      {...props}
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -61,7 +62,7 @@ export function ResponseField({
       />
       <div className="mt-3 flex min-h-9 items-center gap-3">
         {onCheck ? (
-          <Button type="submit" variant="primary" disabled={!canCheck}>
+          <Button type="submit" variant="primary" busy={checking} disabled={value.trim() === ''}>
             {checking ? 'Checking…' : 'Check answer'}
           </Button>
         ) : null}

@@ -36,7 +36,8 @@ With Tailwind CSS 4, the components and your own markup share one theme (`bg-sur
 @import '@aaak-home/twill/fonts.css'; /* optional: self-hosted Inter */
 ```
 
-The theme replaces some Tailwind defaults, such as `text-xl` (24px) and `rounded-sm` (6px).
+The theme replaces some Tailwind defaults, such as `text-xl` (24px), `rounded-xs` (4px) and `rounded-sm`
+(6px).
 
 Without Tailwind, import the finished stylesheet. It includes Tailwind's reset:
 
@@ -76,13 +77,13 @@ import { ChoiceList, HintPanel } from '@aaak-home/twill/practice'
 import { QueryTabs } from '@aaak-home/twill/nuqs'
 ```
 
-| Import      | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.`         | `Avatar` `Badge` `Breadcrumbs` `Button` `Callout` `Card` `Checkbox` `CheckboxCard` `Combobox` `CommandPalette` `Dialog` `DiffBlock` `Drawer` `DropdownMenu` `EmptyState` `FileField` `Icon` `IconButton` `ItemList` `Kbd` `Meter` `NavBar` `PageHeader` `Popover` `ProfileSwitcher` `Scorecard` `Screenshot` `SearchInput` `SearchTrigger` `SegmentedControl` `Select` `Sidebar` `SidebarToggle` `Slider` `SplitView` `StatTile` `Status` `Switch` `SyncStatus` `Table` `Tabs` `TextArea` `TextField` `ThemeToggle` `Timeline` `Toast` `Tooltip` |
-| `/factory`  | `ExceptionStrip` `FlowBar` `FlowBoard` `RunCard` `StageStepper`, and the timers `Elapsed` and `Remaining`                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `/charts`   | `AreaChart` `BarChart` `LineChart` `QuadrantChart` `RadarChart` `WaffleChart`, and `StatTile` for older code                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `/practice` | `AnswerComparison` `ChoiceList` `DifficultyGauge` `FigureSteps` `HintPanel` `LineReader` `NumberSequence` `PaperFigure` `PracticeTimer` `QuestionMap` `ResponseField` `ScoreEstimate` `Scratchpad` `SkillList` `SpeechPlayer` `WeekStrip`                                                                                                                                                                                                                                                                                                        |
-| `/nuqs`     | `QueryFilterPills` `QuerySearchInput` `QuerySegmentedControl` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                                                                                                                                                                                                                                                                                                                                                     |
+| Import      | Components                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`         | `Avatar` `Badge` `Breadcrumbs` `Button` `Callout` `Card` `Checkbox` `CheckboxCard` `Combobox` `CommandPalette` `Dialog` `DiffBlock` `Drawer` `DropdownMenu` `EmptyState` `FileField` `Icon` `IconButton` `ItemList` `Kbd` `Meter` `NavBar` `PageHeader` `Popover` `ProfileSwitcher` `Scorecard` `Screenshot` `SearchInput` `SearchTrigger` `SegmentedControl` `Select` `Sidebar` `SidebarToggle` `Skeleton` `Slider` `SplitView` `StatTile` `Status` `Switch` `SyncStatus` `Table` `Tabs` `TextArea` `TextField` `ThemeToggle` `Timeline` `Toast` `Tooltip` |
+| `/factory`  | `ExceptionStrip` `FlowBar` `FlowBoard` `RunCard` `StageStepper`, and the timers `Elapsed` and `Remaining`                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `/charts`   | `AreaChart` `BarChart` `LineChart` `QuadrantChart` `RadarChart` `WaffleChart`, and `StatTile` for older code                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `/practice` | `AnswerComparison` `ChoiceList` `DifficultyGauge` `FigureSteps` `HintPanel` `LineReader` `NumberSequence` `PaperFigure` `PracticeTimer` `QuestionMap` `ResponseField` `ScoreEstimate` `Scratchpad` `SkillList` `SpeechPlayer` `WeekStrip`                                                                                                                                                                                                                                                                                                                   |
+| `/nuqs`     | `QueryFilterPills` `QuerySearchInput` `QuerySegmentedControl` `QuerySelect` `QueryTabs`: they keep their state in the URL. Wrap the app in a [nuqs adapter](https://nuqs.dev/docs/adapters).                                                                                                                                                                                                                                                                                                                                                                |
 
 `/factory` shows work that moves through stations by itself, so its board has no drag and drop. It
 only draws: your app decides which column a run is in, how runs are sorted, and what counts as a
@@ -95,11 +96,17 @@ answered. See **Practice/Screens** in Storybook for whole screens.
 Form controls keep up with React's form actions: after an action resets the form, they show the current
 `defaultValue` or `defaultChecked`.
 
+Every component hands `ref`, `id`, `style`, `data-*` and event handlers on. They go to its outer element,
+or for a field to the control itself.
+
+Charts, `Table` and `ItemList` take `loading` for the first load and `empty` for when there is nothing to
+show. `Skeleton` holds the place of other content.
+
 `CommandPalette` and `ThemeToggle` do not bind keys or change the page. Open the palette from your own
 Ctrl K handler, and set `data-theme` in `onThemeChange`.
 
-For a router's link, use `<Button asChild>` or the `renderLink` prop of `NavBar`, `Sidebar` and
-`Breadcrumbs`. `NavBar` suits a website and `Sidebar` an app with several views.
+For a router's link, use `<Button asChild>` or the `renderLink` prop of `NavBar`, `Sidebar`,
+`Breadcrumbs`, `Card` and `RunCard`. `NavBar` suits a website and `Sidebar` an app with several views.
 
 The lint rules can be shared too. In `.oxlintrc.json`:
 
@@ -114,7 +121,8 @@ The lint rules can be shared too. In `.oxlintrc.json`:
 designed here from its tokens and brand book.
 
 `src/styles/theme.css` is a hand copy of the system's `tokens.json`, plus values that only its brand
-book states. Update it when the tokens change.
+book states, and a few that the components needed: `rounded-xs`, `rounded-trigger`, `text-mini` and
+`shadow-glow-warn`. Update it when the tokens change.
 
 Both themes are in the design system, with the same colour values as here.
 

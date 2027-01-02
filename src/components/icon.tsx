@@ -1,8 +1,8 @@
-import { Glyph, type GlyphName } from '../lib/glyph'
+import { Glyph, type GlyphName, type GlyphProps } from '../lib/glyph'
 
 export type IconName = GlyphName
 
-export interface IconProps {
+export interface IconProps extends Omit<GlyphProps, 'name'> {
   name: IconName
   /** Default size 16px. */
   className?: string

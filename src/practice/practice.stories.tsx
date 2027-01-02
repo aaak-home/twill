@@ -134,6 +134,36 @@ export const GradedChoice: Story = {
   },
 }
 
+/** The answer is marked at once. The focus stays on it, and the verdict is announced. */
+export const GradedAtOnce: Story = {
+  render: function Render() {
+    const [value, setValue] = useState<string | null>(null)
+    return (
+      <ChoiceList
+        label="Question"
+        choices={words}
+        value={value}
+        onValueChange={setValue}
+        correct={value === null ? undefined : 'B'}
+        activation="manual"
+      />
+    )
+  },
+  play: async ({ canvas }) => {
+    const [first] = canvas.getAllByRole('radio')
+    first?.focus()
+    await userEvent.keyboard(' ')
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Not correct. The answer is choice 2.',
+    )
+    await expect(first).toHaveFocus()
+    // Locked: neither keys nor clicks change the answer.
+    await userEvent.keyboard('{ArrowDown} ')
+    await userEvent.click(canvas.getByRole('radio', { name: /^Mercury/ }))
+    await expect(first).toBeChecked()
+  },
+}
+
 export const FigureChoice: Story = {
   render: () => (
     <Choices
@@ -336,6 +366,29 @@ export const WrittenResponse: Story = {
   },
 }
 
+/** The button keeps the focus while the server grades. */
+export const Checking: Story = {
+  render: function Render() {
+    const [checking, setChecking] = useState(false)
+    return (
+      <ResponseField
+        label="Fraction or decimal"
+        value="1/4"
+        onValueChange={fn()}
+        checking={checking}
+        onCheck={() => setChecking(true)}
+      />
+    )
+  },
+  play: async ({ canvas }) => {
+    canvas.getByRole('button').focus()
+    await userEvent.keyboard('{Enter}')
+    const button = canvas.getByRole('button', { name: 'Checking…' })
+    await expect(button).toHaveFocus()
+    await expect(button).toHaveAttribute('aria-busy', 'true')
+  },
+}
+
 export const Hints: Story = {
   render: function Render() {
     const [revealed, setRevealed] = useState(0)
@@ -352,7 +405,7 @@ export const Hints: Story = {
     await expect(canvas.queryByText('The next jump is +64.')).toBeNull()
     await userEvent.click(canvas.getByRole('button', { name: 'Show hint 2 of 2' }))
     await expect(canvas.getByText('The next jump is +64.')).toBeVisible()
-    await expect(canvas.queryByRole('button')).toBeNull()
+    await expect(canvas.getByRole('button', { name: 'All 2 shown' })).toHaveFocus()
   },
 }
 
@@ -442,6 +495,9 @@ export const Drawing: Story = {
     await waitFor(() => expect(pad).toHaveAccessibleName('Scratchpad, 2 strokes'))
     await userEvent.click(canvas.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(pad).toHaveAccessibleName('Scratchpad, 1 stroke'))
+    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
+    await waitFor(() => expect(pad).toHaveAccessibleName('Scratchpad, 0 strokes'))
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus()
   },
 }
 
@@ -585,7 +641,7 @@ export const SkillStarting: Story = {
   render: () => (
     <SkillList
       label="Weak skills"
-      busy="1"
+      busyId="1"
       onPractice={onPractice}
       skills={[
         { id: '1', name: 'Paper folding', priority: 'high', mastery: 58 },

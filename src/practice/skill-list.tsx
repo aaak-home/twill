@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { Badge } from '../components/badge'
 import { Button } from '../components/button'
@@ -23,7 +23,7 @@ export interface Skill {
   note?: ReactNode
 }
 
-export interface SkillListProps {
+export interface SkillListProps extends Omit<ComponentProps<'section'>, 'children'> {
   /** Heading of the list. */
   label: string
   skills: readonly Skill[]
@@ -32,8 +32,9 @@ export interface SkillListProps {
   /** Text of that button. Default "Practice". */
   practiceLabel?: string
   /** Id of the skill whose set is starting. No other set can start until it is cleared. */
+  busyId?: string | null
+  /** The old name of `busyId`. */
   busy?: string | null
-  className?: string
 }
 
 const priorities: Record<Priority, { bars: number; text: string }> = {
@@ -70,10 +71,13 @@ export function SkillList({
   onPractice,
   practiceLabel = 'Practice',
   busy = null,
+  busyId = busy,
   className,
+  ...props
 }: SkillListProps) {
   return (
     <section
+      {...props}
       aria-label={label}
       className={cn(
         'overflow-hidden rounded-md border border-border bg-card font-body text-caption',
@@ -124,8 +128,8 @@ export function SkillList({
             {onPractice ? (
               <Button
                 variant="subtle"
-                busy={busy === skill.id}
-                disabled={busy !== null && busy !== skill.id}
+                busy={busyId === skill.id}
+                disabled={busyId !== null && busyId !== skill.id}
                 aria-label={`${practiceLabel}: ${skill.name}`}
                 onClick={() => onPractice(skill.id)}
               >

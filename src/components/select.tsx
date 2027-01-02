@@ -27,11 +27,18 @@ export function groupOptions<Value extends string>(options: readonly SelectOptio
   return [...groups].flatMap(([name, items]) => (items.length > 0 ? [{ name, items }] : []))
 }
 
+type RootProps = Omit<
+  ComponentProps<typeof Primitive.Root>,
+  'value' | 'defaultValue' | 'onValueChange' | 'children'
+>
+
+/** Other props, such as `onBlur` and `data-*`, go to the button that opens the list. */
 export interface SelectProps<Value extends string = string>
   extends
+    RootProps,
     Omit<
-      ComponentProps<typeof Primitive.Root>,
-      'value' | 'defaultValue' | 'onValueChange' | 'children'
+      ComponentProps<typeof Primitive.Trigger>,
+      keyof RootProps | 'value' | 'defaultValue' | 'children' | 'asChild'
     >,
     FieldProps {
   options: readonly SelectOption<Value>[]
@@ -40,8 +47,6 @@ export interface SelectProps<Value extends string = string>
   onValueChange?: (value: Value) => void
   /** Shown while nothing is chosen. */
   placeholder?: string
-  id?: string
-  className?: string
 }
 
 /**
@@ -56,26 +61,39 @@ export function Select<Value extends string = string>({
   placeholder = 'Select…',
   id,
   className,
+  value,
+  defaultValue,
   onValueChange,
+  open,
+  defaultOpen,
+  onOpenChange,
+  dir,
+  name,
+  autoComplete,
+  disabled,
+  required,
+  form,
   ...props
 }: SelectProps<Value>) {
-  const field = useField({ hint, error }, id)
-  const reset = useFormReset(field.controlProps.id, props.form)
+  const field = useField({ hint, error }, id, props)
+  const reset = useFormReset(field.controlProps.id, form)
   return (
     <FieldFrame field={field} label={label} hint={hint} error={error} className={className}>
       <Primitive.Root
-        {...props}
+        {...{ value, defaultValue, open, defaultOpen, onOpenChange, dir }}
+        {...{ name, autoComplete, disabled, required, form }}
         key={reset.key}
-        onValueChange={(value) => {
-          if (reset.isCurrent()) onValueChange?.(value as Value)
+        onValueChange={(next) => {
+          if (reset.isCurrent()) onValueChange?.(next as Value)
         }}
       >
         <Primitive.Trigger
+          {...props}
           {...field.controlProps}
           className={cn(
             controlClasses,
             'flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3.5 py-1 text-left',
-            'hover:bg-tint/5 data-placeholder:text-muted',
+            'not-disabled:hover:bg-tint/5 not-disabled:data-placeholder:text-muted',
           )}
         >
           <span className="min-w-0 truncate">

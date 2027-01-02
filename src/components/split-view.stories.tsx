@@ -19,7 +19,15 @@ const items = [
   { id: 'TST-206', title: 'Number puzzles' },
 ]
 
-function Inbox({ rows = items, className }: { rows?: typeof items; className?: string }) {
+function Inbox({
+  rows = items,
+  loading,
+  className,
+}: {
+  rows?: typeof items
+  loading?: boolean
+  className?: string
+}) {
   const [selected, setSelected] = useState(rows[0]?.id ?? null)
   return (
     <SplitView
@@ -29,6 +37,7 @@ function Inbox({ rows = items, className }: { rows?: typeof items; className?: s
         <ItemList
           label="Drafts"
           items={rows}
+          loading={loading}
           selected={selected}
           onSelect={setSelected}
           empty={<EmptyState title="Inbox zero" />}
@@ -64,3 +73,10 @@ export const Default: Story = {
 }
 export const Narrow: Story = { args: { className: 'h-96 max-w-sm' } }
 export const Empty: Story = { args: { rows: [] } }
+export const Loading: Story = {
+  args: { rows: [], loading: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('list', { name: 'Drafts' })).toHaveAttribute('aria-busy', 'true')
+    await expect(canvas.queryByText('Inbox zero')).toBeNull()
+  },
+}

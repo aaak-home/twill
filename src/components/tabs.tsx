@@ -20,7 +20,7 @@ export function TabsList({ label, className, ...props }: TabsListProps) {
     <Primitive.List
       {...props}
       aria-label={label}
-      className={cn('flex gap-5 border-b border-border', className)}
+      className={cn('flex flex-wrap gap-x-5 border-b border-border', className)}
     />
   )
 }
@@ -32,7 +32,7 @@ export function TabsTrigger({ className, ...props }: TabsTriggerProps) {
     <Primitive.Trigger
       {...props}
       className={cn(
-        '-mb-px cursor-pointer rounded-t-[4px] border-b border-transparent py-2 text-caption font-ui text-muted',
+        '-mb-px cursor-pointer rounded-t-xs border-b border-transparent py-2 text-caption font-ui text-muted',
         'focus-ring transition-colors not-disabled:hover:text-fg motion-reduce:transition-none',
         'data-[state=active]:border-fg data-[state=active]:text-fg',
         'disabled:cursor-not-allowed disabled:text-meta',

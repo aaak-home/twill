@@ -1,9 +1,14 @@
+import type { ComponentProps } from 'react'
+
 import { IconButton } from '../components/icon-button'
 import { SegmentedControl } from '../components/segmented-control'
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
 
-export interface SpeechPlayerProps {
+export interface SpeechPlayerProps extends Omit<
+  ComponentProps<'div'>,
+  'children' | 'onRateChange'
+> {
   /** Visible name. Default "Read aloud". */
   label?: string
   playing: boolean
@@ -17,7 +22,6 @@ export interface SpeechPlayerProps {
   rates?: readonly number[]
   /** Use "large" for young children and touch screens. Default "standard". */
   size?: 'standard' | 'large'
-  className?: string
 }
 
 const defaultRates = [0.85, 1, 1.15] as const
@@ -33,9 +37,11 @@ export function SpeechPlayer({
   rates = defaultRates,
   size = 'standard',
   className,
+  ...props
 }: SpeechPlayerProps) {
   return (
     <div
+      {...props}
       role="group"
       aria-label={label}
       className={cn(

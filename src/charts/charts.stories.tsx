@@ -52,7 +52,7 @@ export const Line: Story = {
     await waitFor(() =>
       expect(canvasElement.querySelectorAll('.recharts-line-curve')).toHaveLength(3),
     )
-    const toggle = canvas.getByRole('button', { name: 'Table' })
+    const toggle = canvas.getByRole('button', { name: /^Table: / })
     await userEvent.click(toggle)
     await expect(canvas.getByRole('row', { name: 'Jan 42 30 4' })).toBeVisible()
     await userEvent.click(toggle)
@@ -114,7 +114,7 @@ export const LineWithRanges: Story = {
     )
     await expect(canvasElement.querySelectorAll('.recharts-area-area')).toHaveLength(1)
     await expect(canvas.getByText('160')).toBeVisible()
-    const toggle = canvas.getByRole('button', { name: 'Table' })
+    const toggle = canvas.getByRole('button', { name: /^Table: / })
     await userEvent.click(toggle)
     await expect(canvas.getByRole('row', { name: 'Fall 104 (98–110) – 100 100–119' })).toBeVisible()
     await expect(canvas.getByRole('row', { name: 'Spring – 114 100 100–119' })).toBeVisible()
@@ -132,7 +132,7 @@ export const SinglePoint: Story = {
 
 export const TableView: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Table' }))
+    await userEvent.click(canvas.getByRole('button', { name: /^Table: / }))
   },
 }
 
@@ -183,7 +183,7 @@ export const Radar: Story = {
   ),
   play: async ({ canvas, canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelectorAll('.recharts-radar')).toHaveLength(2))
-    const toggle = canvas.getByRole('button', { name: 'Table' })
+    const toggle = canvas.getByRole('button', { name: /^Table: / })
     await userEvent.click(toggle)
     await expect(canvas.getByRole('row', { name: 'Testing 2 3' })).toBeVisible()
     await userEvent.click(toggle)
@@ -276,11 +276,64 @@ export const Quadrants: Story = {
     await userEvent.keyboard('{Enter}')
     await expect(onSelectPoint).toHaveBeenCalledWith('Q-101')
 
-    const toggle = canvas.getByRole('button', { name: 'Table' })
+    const toggle = canvas.getByRole('button', { name: /^Table: / })
     await userEvent.click(toggle)
     await expect(
       canvas.getByRole('row', { name: 'Figure matrices Careful 250 s 82%' }),
     ).toBeVisible()
     await userEvent.click(toggle)
+  },
+}
+
+export const NoData: Story = {
+  args: { data: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('No data')).toBeVisible()
+    await expect(canvas.queryByRole('button')).toBeNull()
+  },
+}
+
+export const Loading: Story = {
+  args: { data: [], loading: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('figure')).toHaveAttribute('aria-busy', 'true')
+    await expect(canvas.queryByText('No data')).toBeNull()
+  },
+}
+
+/** Without `onSelect` the marks can still be read with the keyboard, but are not buttons. */
+export const ReadOnlyMarks: Story = {
+  render: () => (
+    <div className="grid max-w-xs gap-8">
+      <WaffleChart
+        title="Repositories"
+        items={[
+          { id: '1', label: 'billing-api', included: true },
+          { id: '2', label: 'web-portal', included: false },
+        ]}
+        includedLabel="Ready"
+        excludedLabel="Not ready"
+      />
+      <QuadrantChart
+        title="Speed and accuracy"
+        points={[{ id: 'Q-104', label: 'Paper folding', x: 4, y: 16 }]}
+        x={{ label: 'Seconds', max: 120, split: 50 }}
+        y={{ label: 'Accuracy', max: 100, split: 50 }}
+        quadrants={{
+          topLeft: { label: 'Fluent' },
+          topRight: { label: 'Careful' },
+          bottomLeft: { label: 'Fast guess' },
+          bottomRight: { label: 'Slow' },
+        }}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.queryAllByRole('button')).toHaveLength(1) // the table switch
+    await userEvent.tab()
+    await expect(canvas.getByRole('img', { name: 'billing-api, Ready' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(canvas.getByRole('img', { name: 'web-portal, Not ready' })).toHaveFocus()
+    await expect(canvas.getByRole('img', { name: /^Paper folding/ })).toBeVisible()
   },
 }

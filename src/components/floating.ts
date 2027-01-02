@@ -1,8 +1,12 @@
 /** Shared surface of menus, popovers and select lists. */
 export const floatingClasses = [
   'z-50 rounded-md border border-border bg-surface font-body shadow-raised outline-none',
-  'data-[state=closed]:animate-exit data-[state=open]:animate-enter motion-reduce:animate-none!',
+  'motion-safe:data-[state=closed]:animate-exit motion-safe:data-[state=open]:animate-enter',
 ].join(' ')
+
+/** The dimmed page behind a dialog, a drawer or an open sidebar. */
+export const overlayClasses =
+  'fixed inset-0 z-50 bg-overlay motion-safe:data-[state=closed]:animate-fade-out motion-safe:data-[state=open]:animate-fade-in'
 
 /** Shared row of menus and select lists. Radix marks the active row with data-highlighted. */
 export const menuItemClasses = [

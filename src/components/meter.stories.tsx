@@ -81,3 +81,25 @@ export const Levels: Story = {
     ],
   },
 }
+
+/** Without `valueText`, the text still says how far past the limit it is. */
+export const OverLimit: Story = {
+  args: {
+    value: 130,
+    max: 100,
+    valueText: undefined,
+    marks: [
+      { value: 0, label: 'Start' },
+      { value: 50, label: 'Halfway' },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const meter = canvas.getByRole('meter')
+    await expect(meter).toHaveAttribute('aria-valuetext', '130%')
+    const scale = meter.getBoundingClientRect()
+    const label = canvas.getByText('Halfway').getBoundingClientRect()
+    const middle = scale.left + scale.width / 2
+    await expect(Math.abs((label.left + label.right) / 2 - middle)).toBeLessThan(1)
+    await expect(canvas.getByText('Start').getBoundingClientRect().left).toBe(scale.left)
+  },
+}

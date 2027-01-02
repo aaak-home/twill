@@ -39,3 +39,21 @@ export const Default: StoryObj<typeof meta> = {
     await expect(canvas.getByRole('row', { name: /Escaped rework/ })).toHaveTextContent('No data')
   },
 }
+
+export const Translated: StoryObj<typeof meta> = {
+  args: {
+    label: 'Prêt',
+    labels: {
+      metric: 'Mesure',
+      current: 'Actuel',
+      target: 'Cible',
+      result: 'Résultat',
+      met: 'Atteint',
+      summary: (met, total) => `${met} sur ${total}`,
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('table')).toHaveAccessibleName('Prêt 1 sur 4')
+    await expect(canvas.getByRole('row', { name: /Autonomy ratio/ })).toHaveTextContent('Atteint')
+  },
+}

@@ -112,3 +112,45 @@ export const AsChild: Story = {
     await expect(link.querySelector('svg')).not.toBeNull()
   },
 }
+
+/** `disabled` and `busy` also hold for a child that has neither attribute itself. */
+export const BlockedAsChild: Story = {
+  render: ({ onClick }) => (
+    <div className="flex gap-3">
+      <Button asChild disabled>
+        <a href="#blocked">Disabled link</a>
+      </Button>
+      <Button asChild busy>
+        <button type="button" onClick={onClick}>
+          Busy child
+        </button>
+      </Button>
+    </div>
+  ),
+  play: async ({ args, canvas }) => {
+    const link = canvas.getByRole('link', { name: 'Disabled link' })
+    await expect(link).toHaveAttribute('aria-disabled', 'true')
+    link.focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(link)
+    await expect(location.hash).not.toBe('#blocked')
+
+    const busy = canvas.getByRole('button', { name: 'Busy child' })
+    await expect(busy).toHaveAttribute('aria-busy', 'true')
+    await userEvent.click(busy)
+    await expect(args.onClick).not.toHaveBeenCalled()
+  },
+}
+
+/** A button that disables itself when it is pressed keeps the keyboard focus. */
+export const FocusableWhenDisabled: Story = {
+  args: { disabled: true, focusableWhenDisabled: true, children: 'Clear' },
+  play: async ({ args, canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Clear' })
+    await userEvent.tab()
+    await expect(button).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(button)
+    await expect(args.onClick).not.toHaveBeenCalled()
+  },
+}

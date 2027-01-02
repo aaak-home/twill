@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
@@ -12,7 +12,7 @@ export interface PaperHole {
 
 export type PaperFold = 'vertical' | 'horizontal'
 
-export interface PaperFigureProps {
+export interface PaperFigureProps extends Omit<ComponentProps<'svg'>, 'children'> {
   /** What the figure shows, for people who cannot see it. Do not give the answer away. */
   label: string
   /** Folds that are already made, in order. `crease` is the one after them. */
@@ -27,7 +27,6 @@ export interface PaperFigureProps {
   /** Positions are on the whole sheet, so a folded one only has holes in the part that is left. */
   holes?: readonly PaperHole[]
   /** Default size 80px. */
-  className?: string
 }
 
 const noHoles: readonly PaperHole[] = []
@@ -56,6 +55,7 @@ export function PaperFigure({
   state = 'open',
   holes = noHoles,
   className,
+  ...props
 }: PaperFigureProps) {
   const made = crease && state === 'folded' ? [...folds, crease] : folds
   const width = 100 / 2 ** made.filter((fold) => fold === 'vertical').length
@@ -64,6 +64,7 @@ export function PaperFigure({
   const arrow = Math.min(width, height) / 100
   return (
     <svg
+      {...props}
       viewBox="0 0 112 112"
       role="img"
       aria-label={label}
@@ -113,17 +114,17 @@ export interface FigureStep {
   figure: ReactNode
 }
 
-export interface FigureStepsProps {
+export interface FigureStepsProps extends Omit<ComponentProps<'ol'>, 'children'> {
   steps: readonly FigureStep[]
   /** Accessible name of the list. Default "Steps". */
   label?: string
-  className?: string
 }
 
 /** Figures in the order things happen. */
-export function FigureSteps({ steps, label = 'Steps', className }: FigureStepsProps) {
+export function FigureSteps({ steps, label = 'Steps', className, ...props }: FigureStepsProps) {
   return (
     <ol
+      {...props}
       aria-label={label}
       className={cn(
         'm-0 flex list-none flex-wrap items-center justify-center gap-5 rounded-md border border-border-soft bg-tint/3 p-4 font-body text-label text-muted',

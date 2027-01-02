@@ -1,6 +1,9 @@
-import { cn } from '../lib/cn'
+import type { ComponentProps } from 'react'
 
-export interface DifficultyGaugeProps {
+import { cn } from '../lib/cn'
+import { percentBetween } from '../lib/percent'
+
+export interface DifficultyGaugeProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Default "Difficulty". */
   label?: string
   value: number
@@ -10,7 +13,6 @@ export interface DifficultyGaugeProps {
   target: readonly [low: number, high: number]
   /** The value in words, such as "RIT 214". Default: the number. */
   formatValue?: (value: number) => string
-  className?: string
 }
 
 /** How hard an adaptive test is now, against the range that suits the student. */
@@ -22,13 +24,13 @@ export function DifficultyGauge({
   target,
   formatValue = String,
   className,
+  ...props
 }: DifficultyGaugeProps) {
   const [low, high] = target
-  const position = (amount: number) =>
-    Math.min(100, Math.max(0, ((amount - min) / (max - min || 1)) * 100))
+  const position = (amount: number) => percentBetween(amount, min, max)
   const verdict = value < low ? 'below target' : value > high ? 'above target' : 'on target'
   return (
-    <div className={cn('font-body', className)}>
+    <div {...props} className={cn('font-body', className)}>
       <div className="mb-2 flex justify-between gap-2 text-label text-muted">
         <span>{label}</span>
         <span className="tabular-nums">
@@ -56,7 +58,7 @@ export function DifficultyGauge({
       <div className="mt-1.5 flex justify-between text-tiny text-muted tabular-nums">
         <span>{formatValue(min)}</span>
         <span>
-          Target {low}–{high}
+          Target {formatValue(low)}–{formatValue(high)}
         </span>
         <span>{formatValue(max)}</span>
       </div>

@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
-export interface NumberSequenceProps {
+export interface NumberSequenceProps extends Omit<ComponentProps<'ol'>, 'children'> {
   /**
    * The terms in order: numbers, or figures with their own accessible name, such as beads on a rod.
    * `null` is the one to find.
@@ -12,7 +12,6 @@ export interface NumberSequenceProps {
   size?: 'standard' | 'large'
   /** Accessible name. Default "Number sequence". */
   label?: string
-  className?: string
 }
 
 /** A series of numbers with one missing. */
@@ -21,9 +20,11 @@ export function NumberSequence({
   size = 'standard',
   label = 'Number sequence',
   className,
+  ...props
 }: NumberSequenceProps) {
   return (
     <ol
+      {...props}
       aria-label={label}
       className={cn(
         'm-0 flex list-none flex-wrap justify-center gap-2 p-0 font-mono',

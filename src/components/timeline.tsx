@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { StatusMark, type Tone } from './status'
@@ -15,17 +15,20 @@ export interface TimelineItem {
   live?: boolean
 }
 
-export interface TimelineProps {
+export interface TimelineProps extends Omit<ComponentProps<'ol'>, 'children'> {
   /** Accessible name of the list. */
   label: string
   items: readonly TimelineItem[]
-  className?: string
 }
 
 /** What happened, in order. */
-export function Timeline({ label, items, className }: TimelineProps) {
+export function Timeline({ label, items, className, ...props }: TimelineProps) {
   return (
-    <ol aria-label={label} className={cn('m-0 list-none p-0 font-body text-caption', className)}>
+    <ol
+      {...props}
+      aria-label={label}
+      className={cn('m-0 list-none p-0 font-body text-caption', className)}
+    >
       {items.map((item) => (
         <li key={item.id} className="group relative flex gap-3 pb-4 last:pb-0">
           <span
