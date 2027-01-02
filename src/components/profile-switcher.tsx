@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
 import { Avatar } from './avatar'
@@ -17,14 +19,17 @@ export interface Profile {
   detail?: string
 }
 
-export interface ProfileSwitcherProps {
+/** Other props go to the button that opens the list. */
+export interface ProfileSwitcherProps extends Omit<
+  ComponentProps<typeof DropdownMenuTrigger>,
+  'children' | 'asChild'
+> {
   /** Heading of the list, such as "Family profiles". */
   label: string
   profiles: readonly Profile[]
   /** Id of the profile in use. */
   value: string
   onValueChange: (id: string) => void
-  className?: string
 }
 
 /** Shows whose data is on screen, and switches to another person or workspace. */
@@ -34,11 +39,13 @@ export function ProfileSwitcher({
   value,
   onValueChange,
   className,
+  ...props
 }: ProfileSwitcherProps) {
   const current = profiles.find((profile) => profile.id === value)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        {...props}
         className={cn(
           'focus-ring flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-2 text-left',
           'font-body text-caption font-ui text-fg transition-colors hover:bg-tint/5 motion-reduce:transition-none',

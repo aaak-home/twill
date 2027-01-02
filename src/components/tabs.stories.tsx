@@ -34,3 +34,28 @@ export const Default: StoryObj<typeof meta> = {
     await expect(canvas.getByText('Open issues.')).toBeVisible()
   },
 }
+
+/** Tabs that do not fit go on to the next line. */
+export const ManyTabs: StoryObj<typeof meta> = {
+  args: { defaultValue: 'Overview' },
+  render: (args) => (
+    <div className="w-80">
+      <Tabs {...args}>
+        <TabsList label="Project">
+          {['Overview', 'Activity', 'Settings', 'Members', 'Billing', 'Integrations'].map(
+            (name) => (
+              <TabsTrigger key={name} value={name}>
+                {name}
+              </TabsTrigger>
+            ),
+          )}
+        </TabsList>
+        <TabsContent value="Overview">Overview of the project.</TabsContent>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const list = canvas.getByRole('tablist')
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth)
+  },
+}

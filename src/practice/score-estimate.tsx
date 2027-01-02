@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { Badge } from '../components/badge'
 import { cn } from '../lib/cn'
+import { percentBetween } from '../lib/percent'
 
-export interface ScoreEstimateProps {
+export interface ScoreEstimateProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** The test, such as "CogAT". */
   label: string
   value: number
@@ -17,7 +18,6 @@ export interface ScoreEstimateProps {
   averageLabel?: string
   /** Other facts about the same estimate, such as "Stanine 7". */
   note?: ReactNode
-  className?: string
 }
 
 /** A predicted score with its range. Always labelled as an estimate. */
@@ -30,13 +30,13 @@ export function ScoreEstimate({
   averageLabel = 'Average',
   note,
   className,
+  ...props
 }: ScoreEstimateProps) {
   const [low, high] = range
   const [min, max] = scale
-  const position = (score: number) =>
-    Math.min(100, Math.max(0, ((score - min) / (max - min || 1)) * 100))
+  const position = (amount: number) => percentBetween(amount, min, max)
   return (
-    <div className={cn('font-body', className)}>
+    <div {...props} className={cn('font-body', className)}>
       <div className="flex items-center justify-between gap-2 text-caption text-fg-2 tabular-nums">
         <span>
           {label} <span className="font-strong text-fg">{value}</span>{' '}

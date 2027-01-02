@@ -51,3 +51,28 @@ export const AllStates: Story = {
     </div>
   ),
 }
+
+export const WithError: Story = {
+  render: () => (
+    <div className="grid max-w-sm gap-4">
+      <Checkbox label="I agree to the terms" error="Agree to go on." />
+      <Switch label="Share results" error="Turn this on to send a report." />
+      <CheckboxCard
+        label="Paper folding"
+        description="Nonverbal · 24 items"
+        error="Choose at least one topic."
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const terms = canvas.getByRole('checkbox', { name: 'I agree to the terms' })
+    await expect(terms).toHaveAttribute('aria-invalid', 'true')
+    await expect(terms).toHaveAccessibleDescription('Agree to go on.')
+    await expect(canvas.getByRole('switch')).toHaveAccessibleDescription(
+      'Turn this on to send a report.',
+    )
+    await expect(
+      canvas.getByRole('checkbox', { name: 'Paper folding' }),
+    ).toHaveAccessibleDescription('Choose at least one topic. Nonverbal · 24 items')
+  },
+}

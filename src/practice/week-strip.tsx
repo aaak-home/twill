@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
@@ -9,19 +9,19 @@ export interface WeekDay {
   done: boolean
 }
 
-export interface WeekStripProps {
+export interface WeekStripProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** Such as "Weekly rhythm". */
   label: string
   days: readonly WeekDay[]
   /** Progress in words, such as "3 of 4 short sets". */
   summary?: ReactNode
-  className?: string
 }
 
 /** The days of a week with practice. Missed days are plain, not marked as failures. */
-export function WeekStrip({ label, days, summary, className }: WeekStripProps) {
+export function WeekStrip({ label, days, summary, className, ...props }: WeekStripProps) {
   return (
     <div
+      {...props}
       className={cn(
         'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-body text-caption',
         className,

@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { Button } from '../components/button'
 import { Callout } from '../components/callout'
 
-export interface HintPanelProps {
+export interface HintPanelProps extends Omit<
+  ComponentProps<typeof Callout>,
+  'children' | 'title' | 'tone' | 'icon' | 'action'
+> {
   /** From a gentle nudge to nearly the answer. */
   hints: readonly string[]
   /** How many are shown. */
@@ -13,7 +16,6 @@ export interface HintPanelProps {
   title?: ReactNode
   /** Shown before the first hint. Default "Hints go from a small nudge to a bigger one." */
   intro?: ReactNode
-  className?: string
 }
 
 /** Hints that the student asks for one at a time. */
@@ -24,21 +26,29 @@ export function HintPanel({
   title = 'Guided hints',
   intro = 'Hints go from a small nudge to a bigger one.',
   className,
+  ...props
 }: HintPanelProps) {
   const shown = hints.slice(0, revealed)
+  const allShown = shown.length === hints.length
   return (
     <Callout
+      {...props}
       tone="ai"
       title={title}
       className={className}
       action={
-        shown.length < hints.length ? (
-          <Button variant="subtle" onClick={() => onRevealedChange(shown.length + 1)}>
-            Show hint {shown.length + 1} of {hints.length}
-          </Button>
-        ) : (
-          <span className="text-label text-fg-2">All {hints.length} shown</span>
-        )
+        // It stays a button after the last hint, so that the keyboard focus is not lost.
+        <Button
+          variant="subtle"
+          disabled={allShown}
+          focusableWhenDisabled
+          onClick={() => onRevealedChange(shown.length + 1)}
+          className={allShown ? 'border-transparent text-fg-2' : undefined}
+        >
+          {allShown
+            ? `All ${hints.length} shown`
+            : `Show hint ${shown.length + 1} of ${hints.length}`}
+        </Button>
       }
     >
       <div aria-live="polite">

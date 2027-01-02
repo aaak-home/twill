@@ -32,6 +32,24 @@ export const WithError: Story = {
   },
 }
 
+/** The field adds its own links to those of the caller. */
+export const OwnDescription: Story = {
+  args: { hint: 'You can change this later.', 'aria-describedby': 'rules', 'aria-invalid': true },
+  render: (args) => (
+    <>
+      <p id="rules" className="text-caption text-muted">
+        Names are public.
+      </p>
+      <TextField {...args} />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText('Project name')
+    await expect(input).toBeInvalid()
+    await expect(input).toHaveAccessibleDescription('You can change this later. Names are public.')
+  },
+}
+
 export const File: Story = {
   render: () => <FileField label="Score report" accept="application/pdf" hint="One PDF." />,
   play: async ({ canvas }) => {

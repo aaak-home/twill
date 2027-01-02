@@ -43,6 +43,8 @@ export interface DropdownMenuItemProps extends ComponentProps<typeof Primitive.I
   /** Shortcut to display. The consumer binds the key. */
   shortcut?: string
   /** Marks an action that deletes or cannot be undone. */
+  danger?: boolean
+  /** The old name of `danger`. */
   destructive?: boolean
 }
 
@@ -50,6 +52,7 @@ export function DropdownMenuItem({
   icon,
   shortcut,
   destructive = false,
+  danger = destructive,
   className,
   children,
   ...props
@@ -59,7 +62,7 @@ export function DropdownMenuItem({
       {...props}
       className={cn(
         menuItemClasses,
-        destructive && 'text-danger-text data-highlighted:text-danger-text',
+        danger && 'text-danger-text data-highlighted:text-danger-text',
         className,
       )}
     >

@@ -1,4 +1,4 @@
-import { Fragment, type Key, type ReactNode, useState } from 'react'
+import { type ComponentProps, Fragment, type Key, type ReactNode, useState } from 'react'
 
 import { Button } from '../components/button'
 import { StatusMark } from '../components/status'
@@ -22,7 +22,7 @@ export interface BoardLane {
   detail?: ReactNode
 }
 
-export interface FlowBoardProps<Item> {
+export interface FlowBoardProps<Item> extends Omit<ComponentProps<'section'>, 'children'> {
   /** Accessible name of the board. */
   label: string
   columns: readonly BoardColumn[]
@@ -39,7 +39,8 @@ export interface FlowBoardProps<Item> {
   selectedColumn?: string | null
   /** Text of an empty column. Default "No runs". */
   emptyLabel?: string
-  className?: string
+  /** The number of items in a lane, in words. Default "3 runs". */
+  formatCount?: (count: number) => string
 }
 
 function groupBy<Item>(items: readonly Item[], getGroup: (item: Item) => string) {
@@ -51,6 +52,8 @@ function groupBy<Item>(items: readonly Item[], getGroup: (item: Item) => string)
   }
   return groups
 }
+
+const countRuns = (count: number) => `${count} ${count === 1 ? 'run' : 'runs'}`
 
 interface CellProps<Item> {
   column: BoardColumn
@@ -121,13 +124,17 @@ export function FlowBoard<Item>({
   getLane,
   selectedColumn = null,
   emptyLabel = 'No runs',
+  formatCount = countRuns,
   className,
+  ...props
 }: FlowBoardProps<Item>) {
   const byColumn = groupBy(items, getColumn)
+  const columnIds = new Set(columns.map((column) => column.id))
   const isDimmed = (column: BoardColumn) => selectedColumn !== null && selectedColumn !== column.id
 
   return (
     <section
+      {...props}
       aria-label={label}
       // It scrolls sideways, so the keyboard must be able to reach it.
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
@@ -165,7 +172,9 @@ export function FlowBoard<Item>({
         })}
         {lanes && getLane
           ? lanes.map((lane) => {
-              const laneItems = items.filter((item) => getLane(item) === lane.id)
+              const laneItems = items.filter(
+                (item) => getLane(item) === lane.id && columnIds.has(getColumn(item)),
+              )
               const laneColumns = groupBy(laneItems, getColumn)
               return (
                 <Fragment key={lane.id}>
@@ -173,7 +182,7 @@ export function FlowBoard<Item>({
                     <span className="font-strong text-fg">{lane.label}</span>
                     {lane.detail}
                     <span className="ml-auto text-muted tabular-nums">
-                      {laneItems.length} {laneItems.length === 1 ? 'run' : 'runs'}
+                      {formatCount(laneItems.length)}
                     </span>
                   </div>
                   {columns.map((column) => (

@@ -1,5 +1,5 @@
 import { ToggleGroup as Primitive } from 'radix-ui'
-import { type PointerEvent, useRef, useState } from 'react'
+import { type ComponentProps, type PointerEvent, useRef, useState } from 'react'
 
 import { Button } from '../components/button'
 import { cn } from '../lib/cn'
@@ -13,7 +13,7 @@ export interface Stroke {
   points: readonly (readonly [x: number, y: number])[]
 }
 
-export interface ScratchpadProps {
+export interface ScratchpadProps extends Omit<ComponentProps<'div'>, 'children'> {
   strokes: readonly Stroke[]
   /** Keep the strokes in your app, so that they are still there when the pad opens again. */
   onStrokesChange: (strokes: Stroke[]) => void
@@ -21,7 +21,6 @@ export interface ScratchpadProps {
   label?: string
   /** Height of the drawing area in pixels. Default 320. */
   height?: number
-  className?: string
 }
 
 const inks: Record<InkColor, { name: string; stroke: string; swatch: string }> = {
@@ -68,6 +67,7 @@ export function Scratchpad({
   label = 'Scratchpad',
   height = 320,
   className,
+  ...props
 }: ScratchpadProps) {
   const [tool, setTool] = useState<InkColor | 'eraser'>('ink')
   // Pointer events can arrive faster than React renders, so the refs hold the truth and `draft` only
@@ -119,7 +119,7 @@ export function Scratchpad({
   }
 
   return (
-    <div className={cn('font-body', className)}>
+    <div {...props} className={cn('font-body', className)}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <Primitive.Root
           type="single"
@@ -150,6 +150,7 @@ export function Scratchpad({
         <Button
           variant="subtle"
           disabled={strokes.length === 0}
+          focusableWhenDisabled
           onClick={() => onStrokesChange(strokes.slice(0, -1))}
           className="ml-auto"
         >
@@ -158,6 +159,7 @@ export function Scratchpad({
         <Button
           variant="subtle"
           disabled={strokes.length === 0}
+          focusableWhenDisabled
           onClick={() => onStrokesChange([])}
         >
           Clear

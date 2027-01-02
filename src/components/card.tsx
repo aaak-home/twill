@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
+import { type RenderLink, type RenderLinkProps, renderAnchor } from '../lib/render-link'
 
 const cardVariants = cva(
   'block border border-border bg-card font-body text-muted no-underline shadow-edge',
@@ -32,6 +33,8 @@ export interface CardProps extends Omit<ComponentProps<'div'>, 'title' | 'ref'> 
   subtle?: boolean
   /** Makes the whole card a link. Do not put other links or buttons inside it. */
   href?: string
+  /** Renders the link, for a router's Link. Spread the props it receives. Needs `href`. */
+  renderLink?: RenderLink
 }
 
 /** Groups related content on a translucent surface. */
@@ -41,6 +44,7 @@ export function Card({
   headingLevel = 3,
   subtle,
   href,
+  renderLink = renderAnchor,
   className,
   children,
   ...props
@@ -57,11 +61,12 @@ export function Card({
   )
 
   if (href !== undefined) {
-    return (
-      <a {...(props as ComponentProps<'a'>)} href={href} className={classes}>
-        {content}
-      </a>
-    )
+    return renderLink({
+      ...(props as Omit<RenderLinkProps, 'href' | 'className'>),
+      href,
+      className: classes,
+      children: content,
+    })
   }
   return (
     <div {...props} className={classes}>

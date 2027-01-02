@@ -33,3 +33,15 @@ export const Default: Story = {
   },
 }
 export const Disabled: Story = { args: { disabled: true } }
+
+export const InForm: Story = {
+  render: (args) => (
+    <form aria-label="Settings" className="max-w-sm">
+      <Slider {...args} name="difficulty" />
+    </form>
+  ),
+  play: async ({ canvas }) => {
+    const form = canvas.getByRole<HTMLFormElement>('form')
+    await expect(new FormData(form).get('difficulty')).toBe('214')
+  },
+}

@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 const paths = {
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10ZM10.6 10.6 14 14',
   menu: 'M2.5 5h11M2.5 11h11',
@@ -23,7 +25,11 @@ const paths = {
 
 export type GlyphName = keyof typeof paths
 
-export function Glyph({ name, className }: { name: GlyphName; className?: string }) {
+export interface GlyphProps extends Omit<ComponentProps<'svg'>, 'name' | 'children'> {
+  name: GlyphName
+}
+
+export function Glyph({ name, ...props }: GlyphProps) {
   return (
     <svg
       width={16}
@@ -36,7 +42,7 @@ export function Glyph({ name, className }: { name: GlyphName; className?: string
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
-      className={className}
+      {...props}
     >
       <path d={paths[name]} />
     </svg>

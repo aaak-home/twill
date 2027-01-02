@@ -1,5 +1,5 @@
 import { Collapsible } from 'radix-ui'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { StatusMark } from '../components/status'
 import { cn } from '../lib/cn'
@@ -20,7 +20,7 @@ export interface ExceptionItem {
   actions?: ReactNode
 }
 
-export interface ExceptionStripProps {
+export interface ExceptionStripProps extends Omit<ComponentProps<'section'>, 'children'> {
   /** Heading of the strip. Default "Needs attention". */
   label?: string
   items: readonly ExceptionItem[]
@@ -28,7 +28,6 @@ export interface ExceptionStripProps {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  className?: string
 }
 
 /** What has stopped and needs a person, above everything else. Renders nothing when empty. */
@@ -39,12 +38,14 @@ export function ExceptionStrip({
   open,
   onOpenChange,
   className,
+  ...props
 }: ExceptionStripProps) {
   if (items.length === 0) return null
   const tone = items.some((item) => item.tone !== 'warn') ? 'danger' : 'warn'
   return (
     <Collapsible.Root asChild defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
       <section
+        {...props}
         aria-label={label}
         className={cn(
           'rounded-md border bg-card font-body text-caption text-fg-2',

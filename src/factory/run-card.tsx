@@ -1,11 +1,12 @@
 import { Collapsible } from 'radix-ui'
-import type { MouseEvent, ReactNode } from 'react'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 
 import { Badge } from '../components/badge'
 import { Meter } from '../components/meter'
 import { Status, type Tone } from '../components/status'
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
+import { type RenderLink, renderAnchor } from '../lib/render-link'
 import { type Stage, StageStepper } from './stage-stepper'
 
 export interface RunStatus {
@@ -30,7 +31,7 @@ export interface RunBudget {
   format?: (amount: number) => string
 }
 
-export interface RunCardProps {
+export interface RunCardProps extends Omit<ComponentProps<'article'>, 'children'> {
   /** Ticket or run number, such as "PROJ-142". */
   reference: string
   /** Where it runs, such as the factory's name. Leave out when the board shows only one. */
@@ -48,7 +49,8 @@ export interface RunCardProps {
   href?: string
   /** Called on click, for a drawer or a router. With `href`, call preventDefault to stay here. */
   onOpen?: (event: MouseEvent) => void
-  className?: string
+  /** Renders the links of the card and of its child runs, for a router's Link. */
+  renderLink?: RenderLink
 }
 
 const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
@@ -68,7 +70,9 @@ export function RunCard({
   note,
   href,
   onOpen,
+  renderLink = renderAnchor,
   className,
+  ...props
 }: RunCardProps) {
   const current = stages?.find(
     (stage) => stage.state === 'active' || stage.state === 'waiting' || stage.state === 'failed',
@@ -81,6 +85,7 @@ export function RunCard({
   return (
     <Collapsible.Root asChild>
       <article
+        {...props}
         aria-label={`${reference}: ${title}`}
         className={cn(
           'relative rounded-md border border-border bg-card p-3 font-body text-label text-fg-2 shadow-edge',
@@ -110,9 +115,7 @@ export function RunCard({
           ) : null}
         </div>
         {href !== undefined ? (
-          <a href={href} title={title} onClick={onOpen} className={openClasses}>
-            {title}
-          </a>
+          renderLink({ href, title, onClick: onOpen, className: openClasses, children: title })
         ) : onOpen ? (
           <button
             type="button"
@@ -129,7 +132,7 @@ export function RunCard({
         )}
         {stages ? <StageStepper stages={stages} className="mt-3" /> : null}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-          <Status tone={status.tone} live={status.live} className="tabular-nums">
+          <Status tone={status.tone} live={status.live} className="whitespace-normal tabular-nums">
             <span>{status.label}</span>
           </Status>
           {current ? <span className="truncate text-muted">{current.label}</span> : null}
@@ -152,12 +155,12 @@ export function RunCard({
                 {run.href === undefined ? (
                   <span className="truncate">{run.title}</span>
                 ) : (
-                  <a
-                    href={run.href}
-                    className="focus-ring truncate rounded-micro text-fg-2 no-underline hover:text-fg"
-                  >
-                    {run.title}
-                  </a>
+                  renderLink({
+                    href: run.href,
+                    className:
+                      'focus-ring truncate rounded-micro text-fg-2 no-underline hover:text-fg',
+                    children: run.title,
+                  })
                 )}
                 <Status tone={run.status.tone} live={run.status.live} className="text-muted">
                   <span>{run.status.label}</span>

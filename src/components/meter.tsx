@@ -1,11 +1,14 @@
+import type { ComponentProps } from 'react'
+
 import { cn } from '../lib/cn'
+import { percentBetween } from '../lib/percent'
 
 export interface MeterMark {
   value: number
   label: string
 }
 
-export interface MeterProps {
+export interface MeterProps extends Omit<ComponentProps<'div'>, 'children'> {
   /** What is measured, such as "Budget". */
   label: string
   value: number
@@ -22,7 +25,6 @@ export interface MeterProps {
   marks?: readonly MeterMark[]
   /** Hides the text above the bar. Assistive tech still gets it. */
   hideText?: boolean
-  className?: string
 }
 
 /** How much of a known limit or scale is used. */
@@ -35,12 +37,11 @@ export function Meter({
   marks,
   hideText = false,
   className,
+  ...props
 }: MeterProps) {
-  const position = (amount: number) =>
-    max > 0 ? Math.min(100, Math.max(0, (amount / max) * 100)) : 0
-  const percent = position(value)
+  const position = (amount: number) => percentBetween(amount, 0, max)
   const share = max > 0 ? value / max : 0
-  const text = valueText ?? `${Math.round(percent)}%`
+  const text = valueText ?? `${Math.round(share * 100)}%`
   const fill =
     thresholds && share >= thresholds.danger
       ? 'bg-danger-text'
@@ -49,7 +50,7 @@ export function Meter({
         : 'bg-accent'
 
   return (
-    <div className={cn('font-body', className)}>
+    <div {...props} className={cn('font-body', className)}>
       {hideText ? null : (
         <div className="mb-1 flex justify-between gap-2 text-label text-muted">
           <span>{label}</span>
@@ -65,7 +66,7 @@ export function Meter({
         aria-valuetext={text}
         className="relative h-[3px] rounded-pill bg-tint/10"
       >
-        <div className={cn('h-full rounded-pill', fill)} style={{ width: `${percent}%` }} />
+        <div className={cn('h-full rounded-pill', fill)} style={{ width: `${position(value)}%` }} />
         {marks?.map((mark) => (
           <span
             key={mark.label}
@@ -79,7 +80,13 @@ export function Meter({
           {marks.map((mark) => (
             <li
               key={mark.label}
-              className="absolute -translate-x-1/2 last:-translate-x-full"
+              className={cn(
+                'absolute whitespace-nowrap',
+                // At an end of the scale, a centred label would stick out.
+                position(mark.value) === 100
+                  ? '-translate-x-full'
+                  : position(mark.value) > 0 && '-translate-x-1/2',
+              )}
               style={{ left: `${position(mark.value)}%` }}
             >
               {mark.label}

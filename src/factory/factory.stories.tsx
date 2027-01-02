@@ -334,6 +334,52 @@ export const LongColumn: StoryObj = {
   },
 }
 
+/** A lane counts what it shows, so not an item in a column that the board does not have. */
+export const UnknownColumn: StoryObj = {
+  render: () => (
+    <FlowBoard
+      label="Tickets"
+      columns={[{ id: 'open', label: 'Open' }]}
+      lanes={[{ id: 'web', label: 'Web' }]}
+      items={['open', 'archived']}
+      getKey={(item) => item}
+      getColumn={(item) => item}
+      getLane={() => 'web'}
+      formatCount={(count) => `${count} ticket`}
+      renderItem={(item) => <span>{item}</span>}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('1 ticket')).toBeVisible()
+  },
+}
+
+/** Text wraps inside a narrow card, and a bar without buttons can be scrolled with the keyboard. */
+export const Narrow: StoryObj = {
+  render: () => (
+    <div className="grid w-52 gap-4">
+      <RunCard
+        reference="PROJ-7"
+        title="Update dependencies"
+        status={{ tone: 'warn', label: 'Waiting for the security team 2h 14m' }}
+      />
+      <FlowBar
+        stations={[
+          { id: 'build', label: 'Build', count: 2, bottleneck: true },
+          { id: 'done', label: 'Done', count: 9 },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole('article')
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth)
+    const bar = canvas.getByRole('region', { name: 'Flow' })
+    await userEvent.tab()
+    await expect(bar).toHaveFocus()
+  },
+}
+
 export const StageStates: StoryObj = {
   render: () => (
     <div className="grid max-w-3xs gap-4">

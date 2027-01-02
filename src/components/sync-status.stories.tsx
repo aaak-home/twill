@@ -19,3 +19,14 @@ export const Offline: Story = {
     await expect(canvas.getByRole('status')).toHaveTextContent('3 queued')
   },
 }
+export const Translated: Story = {
+  args: {
+    state: 'offline',
+    queued: 3,
+    labels: { offline: 'Hors ligne' },
+    formatQueued: (count) => `${count} en attente`,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent('Hors ligne3 en attente')
+  },
+}

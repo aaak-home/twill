@@ -5,11 +5,11 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['tiny', 'label', 'caption', 'small', 'title'],
+      text: ['tiny', 'mini', 'label', 'caption', 'small', 'title'],
       font: ['display', 'body', 'mono'],
       'font-weight': ['ui', 'strong'],
-      radius: ['micro', 'panel', 'pill'],
-      shadow: ['ring', 'raised', 'dialog', 'focus', 'subtle', 'elevated', 'edge'],
+      radius: ['micro', 'trigger', 'panel', 'pill'],
+      shadow: ['ring', 'raised', 'dialog', 'focus', 'subtle', 'elevated', 'edge', 'glow-warn'],
       container: ['page'],
       ease: ['standard', 'enter', 'exit'],
       animate: [

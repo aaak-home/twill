@@ -20,3 +20,4 @@ export const Default: Story = {
   ),
 }
 export const Trigger: Story = { render: () => <SearchTrigger shortcut="Ctrl K" /> }
+export const DisabledTrigger: Story = { render: () => <SearchTrigger disabled shortcut="/" /> }

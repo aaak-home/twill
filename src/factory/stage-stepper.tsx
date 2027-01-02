@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
@@ -12,11 +12,10 @@ export interface Stage {
   state: StageState
 }
 
-export interface StageStepperProps {
+export interface StageStepperProps extends Omit<ComponentProps<'ol'>, 'children'> {
   stages: readonly Stage[]
   /** Accessible name of the list. Default "Stages". */
   label?: string
-  className?: string
 }
 
 const stateText: Record<StageState, string> = {
@@ -61,9 +60,13 @@ function shape({ kind = 'work', state }: Stage): ReactNode {
 }
 
 /** Every stage of a blueprint as one small mark, to show how far a run has come. */
-export function StageStepper({ stages, label = 'Stages', className }: StageStepperProps) {
+export function StageStepper({ stages, label = 'Stages', className, ...props }: StageStepperProps) {
   return (
-    <ol aria-label={label} className={cn('m-0 flex list-none items-center p-0', className)}>
+    <ol
+      {...props}
+      aria-label={label}
+      className={cn('m-0 flex list-none items-center p-0', className)}
+    >
       {stages.map((stage) => (
         <li
           key={stage.id}

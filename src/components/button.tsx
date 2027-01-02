@@ -45,9 +45,14 @@ export interface ButtonProps
   size?: NonNullable<VariantProps<typeof buttonVariants>['size']>
   /**
    * Shows that the action is running and ignores clicks until it ends. The button keeps the focus.
-   * Links ignore it.
+   * A link with `href` ignores it.
    */
   busy?: boolean
+  /**
+   * With `disabled`, keeps the button in the tab order. For a button that becomes disabled when it is
+   * pressed, which would otherwise lose the keyboard focus.
+   */
+  focusableWhenDisabled?: boolean
   /** Decorative icon before the label, 16px or smaller. */
   icon?: ReactNode
   /** Toggle state for pill and toolbar buttons (sets aria-pressed). */
@@ -58,11 +63,25 @@ export interface ButtonProps
   asChild?: boolean
 }
 
+/** Stops a click before it reaches any handler, a link or a form. */
+const blockClick = (event: MouseEvent) => {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+/** The look of `disabled:` for elements that cannot have that attribute, or must not. */
+const disabledClasses = [
+  'cursor-not-allowed border-border-soft bg-transparent text-meta',
+  'not-disabled:hover:border-border-soft not-disabled:hover:bg-transparent not-disabled:hover:text-meta',
+  'not-disabled:active:bg-transparent not-disabled:active:text-meta',
+]
+
 /** Starts an action or, with `href`, goes to a page. */
 export function Button({
   variant = 'ghost',
   size,
   busy = false,
+  focusableWhenDisabled = false,
   icon,
   pressed,
   asChild = false,
@@ -74,7 +93,7 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
-  const classes = cn(buttonVariants({ variant, size, hasIcon: Boolean(icon) }), className)
+  const classes = buttonVariants({ variant, size, hasIcon: Boolean(icon) })
   const iconSlot = icon ? (
     <span className="inline-flex" aria-hidden="true">
       {icon}
@@ -82,8 +101,18 @@ export function Button({
   ) : null
 
   if (asChild) {
+    const { disabled = false, ...slotProps } = props
     return (
-      <Slot.Root {...props} aria-pressed={pressed} className={classes}>
+      <Slot.Root
+        {...slotProps}
+        {...((busy || disabled) && {
+          'aria-busy': busy || undefined,
+          'aria-disabled': true,
+          onClickCapture: blockClick,
+        })}
+        aria-pressed={pressed ?? props['aria-pressed']}
+        className={cn(classes, disabled && disabledClasses, busy && 'cursor-progress', className)}
+      >
         {iconSlot}
         <Slot.Slottable>{children}</Slot.Slottable>
       </Slot.Root>
@@ -100,7 +129,7 @@ export function Button({
         target={target}
         rel={rel}
         download={download}
-        className={classes}
+        className={cn(classes, className)}
       >
         {iconSlot}
         {children}
@@ -108,18 +137,20 @@ export function Button({
     )
   }
 
+  const softDisabled = Boolean(props.disabled) && focusableWhenDisabled
   return (
     <button
       type="button"
       {...props}
-      {...(busy && {
-        'aria-busy': true,
+      {...((busy || softDisabled) && {
+        'aria-busy': busy || undefined,
         'aria-disabled': true,
+        disabled: softDisabled ? false : props.disabled,
         // Also stops the form that a submit button would send.
         onClick: (event: MouseEvent) => event.preventDefault(),
       })}
-      aria-pressed={pressed}
-      className={cn(classes, busy && 'cursor-progress')}
+      aria-pressed={pressed ?? props['aria-pressed']}
+      className={cn(classes, softDisabled && disabledClasses, busy && 'cursor-progress', className)}
     >
       {busy ? <Spinner /> : iconSlot}
       {children}

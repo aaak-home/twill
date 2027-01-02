@@ -1,5 +1,5 @@
 import { ToggleGroup as Primitive } from 'radix-ui'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
@@ -8,13 +8,15 @@ export interface SegmentedOption<Value extends string = string> {
   label: ReactNode
 }
 
-export interface SegmentedControlProps<Value extends string = string> {
+export interface SegmentedControlProps<Value extends string = string> extends Omit<
+  ComponentProps<'div'>,
+  'defaultValue' | 'dir' | 'children'
+> {
   /** Accessible name of the group, such as "View". */
   label: string
   options: readonly SegmentedOption<Value>[]
   value: Value
   onValueChange: (value: Value) => void
-  className?: string
 }
 
 /** Switches between two to four ways to see the same data, such as floor and table. */
@@ -24,9 +26,11 @@ export function SegmentedControl<Value extends string = string>({
   value,
   onValueChange,
   className,
+  ...props
 }: SegmentedControlProps<Value>) {
   return (
     <Primitive.Root
+      {...props}
       type="single"
       aria-label={label}
       value={value}

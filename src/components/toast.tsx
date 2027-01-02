@@ -35,10 +35,16 @@ export interface ToastProviderProps {
   children: ReactNode
   /** Accessible name of the list of toasts. Default "Notifications". */
   label?: string
+  /** Accessible name of the button that closes a toast. Default "Dismiss". */
+  dismissLabel?: string
 }
 
 /** Place it once, around the app. */
-export function ToastProvider({ children, label = 'Notifications' }: ToastProviderProps) {
+export function ToastProvider({
+  children,
+  label = 'Notifications',
+  dismissLabel = 'Dismiss',
+}: ToastProviderProps) {
   const [entries, setEntries] = useState<ToastEntry[]>([])
   const nextId = useRef(0)
 
@@ -67,7 +73,7 @@ export function ToastProvider({ children, label = 'Notifications' }: ToastProvid
             }}
             type={tone === 'danger' ? 'foreground' : 'background'}
             duration={duration ?? 5000}
-            className="flex items-start gap-3 rounded-md border border-border bg-surface p-3 font-body text-caption shadow-raised data-[state=closed]:animate-exit data-[state=open]:animate-enter motion-reduce:animate-none!"
+            className="flex items-start gap-3 rounded-md border border-border bg-surface p-3 font-body text-caption shadow-raised motion-safe:data-[state=closed]:animate-exit motion-safe:data-[state=open]:animate-enter"
           >
             <StatusMark tone={tone} className="mt-[5px]" />
             <div className="min-w-0 flex-1">
@@ -82,7 +88,7 @@ export function ToastProvider({ children, label = 'Notifications' }: ToastProvid
               </Primitive.Action>
             ) : null}
             <Primitive.Close asChild>
-              <IconButton label="Dismiss" className="size-6">
+              <IconButton label={dismissLabel} className="size-6">
                 <Glyph name="close" className="size-3" />
               </IconButton>
             </Primitive.Close>

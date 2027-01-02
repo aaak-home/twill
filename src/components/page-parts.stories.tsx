@@ -5,6 +5,7 @@ import { Button } from './button'
 import { EmptyState } from './empty-state'
 import { Icon, type IconName } from './icon'
 import { PageHeader } from './page-header'
+import { Skeleton } from './skeleton'
 import { Status } from './status'
 import { Table, TableCell, TableRow } from './table'
 
@@ -35,7 +36,8 @@ const columns = [
 
 export const Rows: StoryObj = {
   render: () => (
-    <Table label="Official scores" showLabel columns={columns}>
+    // `empty` can always be set: it only shows when there are no rows.
+    <Table label="Official scores" showLabel columns={columns} empty="No scores yet">
       {['112', '98'].map((value, position) => (
         <TableRow key={value}>
           <TableCell header>{`2026-0${position + 1}-12`}</TableCell>
@@ -102,5 +104,24 @@ export const Icons: StoryObj = {
         </li>
       ))}
     </ul>
+  ),
+}
+
+export const LoadingTable: StoryObj = {
+  render: () => <Table label="Official scores" columns={columns} loading empty="No scores yet" />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region')).toHaveAttribute('aria-busy', 'true')
+    await expect(canvas.getByText('Loading…')).toBeInTheDocument()
+    await expect(canvas.queryByText('No scores yet')).toBeNull()
+  },
+}
+
+export const Placeholders: StoryObj = {
+  render: () => (
+    <div className="grid max-w-xs gap-2" aria-busy="true">
+      <Skeleton className="h-6 w-2/3" />
+      <Skeleton />
+      <Skeleton className="w-4/5" />
+    </div>
   ),
 }

@@ -35,7 +35,7 @@ export function Badge({
         aria-label={label}
         className={cn(
           base,
-          'size-4 rounded-full bg-emerald text-[10px] leading-none text-success-on',
+          'size-4 rounded-full bg-emerald text-tiny leading-none text-success-on',
           className,
         )}
       >

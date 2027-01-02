@@ -1,9 +1,10 @@
 import { Popover as Primitive } from 'radix-ui'
-import { type KeyboardEvent, useEffect, useId, useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
 import { useFormReset } from '../lib/use-form-reset'
+import { matchesQuery, useListbox } from '../lib/use-listbox'
 import { controlClasses, FieldFrame, type FieldProps, useField } from './field'
 import { floatingClasses, optionGroupClasses } from './floating'
 import { groupOptions, type SelectOption } from './select'
@@ -13,9 +14,17 @@ export interface ComboboxOption<Value extends string = string> extends SelectOpt
   keywords?: string
 }
 
-export interface ComboboxProps<Value extends string = string> extends FieldProps {
+/** Other props, such as `onBlur` and `data-*`, go to the button that opens the list. */
+export interface ComboboxProps<Value extends string = string>
+  extends
+    FieldProps,
+    Omit<
+      ComponentProps<typeof Primitive.Trigger>,
+      'value' | 'defaultValue' | 'children' | 'asChild'
+    > {
   options: readonly ComboboxOption<Value>[]
-  value?: Value
+  /** Null when nothing is chosen. Leave it out to let the field keep its own value. */
+  value?: Value | null
   defaultValue?: Value
   onValueChange?: (value: Value) => void
   /** Shown while nothing is chosen. */
@@ -28,12 +37,9 @@ export interface ComboboxProps<Value extends string = string> extends FieldProps
   name?: string
   /** Id of the form, when the field is outside it. */
   form?: string
-  disabled?: boolean
-  id?: string
-  className?: string
+  /** Stops the form from being sent while nothing is chosen. */
+  required?: boolean
 }
-
-const words = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean)
 
 function Options<Value extends string>({
   options,
@@ -51,59 +57,37 @@ function Options<Value extends string>({
   onChoose: (value: Value) => void
 }) {
   const [query, setQuery] = useState('')
-  const [activeValue, setActiveValue] = useState(value)
-  const listId = useId()
 
   const groups = groupOptions(
     options.filter((option) => {
-      const text = [option.label, option.group, (option as ComboboxOption).keywords]
-      const searched = text.filter(Boolean).join(' ').toLowerCase()
-      return words(query).every((word) => searched.includes(word))
+      const text = [option.label, option.group, option.keywords]
+      return matchesQuery(text.filter(Boolean).join(' '), query)
     }),
   )
   const matches = groups.flatMap((group) => group.items)
-  const enabled = matches.filter((option) => !option.disabled)
-  const active = enabled.find((option) => option.value === activeValue) ?? enabled[0]
-  const optionId = (option: SelectOption) =>
-    `${listId}-${options.findIndex((item) => item.value === option.value)}`
-  const activeId = active && optionId(active)
-
-  useEffect(() => {
-    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
-  }, [activeId])
-
-  function handleKeyDown(event: KeyboardEvent) {
-    // Enter also confirms a word in Japanese, Chinese and Korean input.
-    if (event.nativeEvent.isComposing || !active) return
-    const at = enabled.indexOf(active)
-    if (event.key === 'ArrowDown') setActiveValue(enabled[(at + 1) % enabled.length]?.value)
-    else if (event.key === 'ArrowUp') setActiveValue(enabled.at(at - 1)?.value)
-    else if (event.key === 'Enter') onChoose(active.value)
-    else return
-    event.preventDefault()
-  }
+  const { active, setActive, listId, optionId, inputProps } = useListbox({
+    items: matches.filter((option) => !option.disabled),
+    getKey: (option) => option.value,
+    initialKey: value,
+    onChoose: (option) => onChoose(option.value),
+  })
 
   return (
     <>
       <div className="flex items-center gap-2 border-b border-border px-3 text-muted">
         <Glyph name="search" className="shrink-0" />
         <input
-          type="text"
+          {...inputProps}
           role="combobox"
-          aria-label={searchPlaceholder}
-          aria-autocomplete="list"
-          aria-expanded={matches.length > 0}
           aria-controls={listId}
-          aria-activedescendant={activeId}
-          autoComplete="off"
-          spellCheck={false}
+          aria-label={searchPlaceholder}
+          aria-expanded={matches.length > 0}
           placeholder={searchPlaceholder}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value)
-            setActiveValue(undefined)
+            setActive(undefined)
           }}
-          onKeyDown={handleKeyDown}
           // The only control of the panel, and always focused, so it needs no ring.
           className="min-h-10 min-w-0 flex-1 border-0 bg-transparent p-0 text-small text-fg outline-none placeholder:text-muted placeholder:opacity-100"
         />
@@ -138,7 +122,7 @@ function Options<Value extends string>({
                 aria-disabled={option.disabled}
                 data-active={option === active || undefined}
                 onMouseMove={() => {
-                  if (!option.disabled && option !== active) setActiveValue(option.value)
+                  if (!option.disabled && option !== active) setActive(option)
                 }}
                 onClick={() => {
                   if (!option.disabled) onChoose(option.value)
@@ -180,7 +164,10 @@ function Control<Value extends string>({
   name,
   form,
   disabled,
+  required,
+  onKeyDown,
   controlProps,
+  ...props
 }: Omit<ComboboxProps<Value>, 'hint' | 'error' | 'id' | 'className'> &
   Required<Pick<ComboboxProps, 'placeholder' | 'searchPlaceholder' | 'emptyLabel'>> & {
     controlProps: ReturnType<typeof useField>['controlProps']
@@ -188,28 +175,51 @@ function Control<Value extends string>({
   const [open, setOpen] = useState(false)
   const panelId = `${controlProps.id}-panel`
   const [ownValue, setOwnValue] = useState(defaultValue)
-  const value = valueProp ?? ownValue
+  const value = valueProp === undefined ? ownValue : (valueProp ?? undefined)
   const chosen = options.find((option) => option.value === value)
   return (
     <Primitive.Root open={open} onOpenChange={setOpen}>
       <Primitive.Trigger
+        {...props}
         {...controlProps}
         role="combobox"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
+        aria-required={required || undefined}
         disabled={disabled}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (event.defaultPrevented || !['ArrowDown', 'ArrowUp'].includes(event.key)) return
+          event.preventDefault()
+          setOpen(true)
+        }}
         className={cn(
           controlClasses,
-          'flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3.5 py-1 text-left hover:bg-tint/5',
+          'flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3.5 py-1 text-left not-disabled:hover:bg-tint/5',
         )}
       >
-        <span className={cn('min-w-0 truncate', !chosen && 'text-muted')}>
+        <span className={cn('min-w-0 truncate', !chosen && !disabled && 'text-muted')}>
           {chosen?.label ?? placeholder}
         </span>
         <Glyph name="chevronDown" className="shrink-0 text-muted" />
       </Primitive.Trigger>
-      {name ? (
-        <input type="hidden" name={name} value={value ?? ''} form={form} disabled={disabled} />
+      {name || required ? (
+        <div className="relative" aria-hidden="true">
+          {/* The browser only checks `required` on a field that it can point at, so not a hidden one. */}
+          <input
+            type={required ? 'text' : 'hidden'}
+            autoComplete="off"
+            tabIndex={-1}
+            name={name}
+            value={value ?? ''}
+            form={form}
+            disabled={disabled}
+            required={required}
+            onChange={() => {}}
+            onFocus={() => document.getElementById(controlProps.id)?.focus()}
+            className="pointer-events-none absolute bottom-0 h-px w-full border-0 p-0 opacity-0"
+          />
+        </div>
       ) : null}
       <Primitive.Portal>
         <Primitive.Content
@@ -253,7 +263,7 @@ export function Combobox<Value extends string = string>({
   emptyLabel = 'No matches',
   ...props
 }: ComboboxProps<Value>) {
-  const field = useField({ hint, error }, id)
+  const field = useField({ hint, error }, id, props)
   const reset = useFormReset(field.controlProps.id, props.form)
   return (
     <FieldFrame field={field} label={label} hint={hint} error={error} className={className}>

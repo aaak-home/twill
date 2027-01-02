@@ -1,5 +1,11 @@
 import { RadioGroup as Primitive } from 'radix-ui'
-import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useRef } from 'react'
+import {
+  type ComponentProps,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from 'react'
 
 import { Badge } from '../components/badge'
 import { Kbd } from '../components/kbd'
@@ -12,7 +18,10 @@ export interface Choice {
   content: ReactNode
 }
 
-export interface ChoiceListProps {
+export interface ChoiceListProps extends Omit<
+  ComponentProps<typeof Primitive.Root>,
+  'value' | 'defaultValue' | 'onValueChange' | 'children' | 'asChild'
+> {
   /** Accessible name of the group, such as the question. */
   label: string
   choices: readonly Choice[]
@@ -30,7 +39,6 @@ export interface ChoiceListProps {
   numberKeys?: boolean
   /** Id of the right answer. Marks it, marks a wrong choice, and locks the list. */
   correct?: string
-  disabled?: boolean
   /**
    * Default 1. Two or more suit figures. Narrow screens get one, and medium ones at most two.
    */
@@ -42,7 +50,6 @@ export interface ChoiceListProps {
    * it, and Space chooses. Use "manual" when choosing sends the answer at once. Default "automatic".
    */
   activation?: 'automatic' | 'manual'
-  className?: string
 }
 
 const none: readonly string[] = []
@@ -81,6 +88,7 @@ export function ChoiceList({
   size = 'standard',
   activation = 'automatic',
   className,
+  ...props
 }: ChoiceListProps) {
   const locked = disabled || correct !== undefined
   const large = size === 'large'
@@ -113,14 +121,28 @@ export function ChoiceList({
     if (id === value) onValueChange?.(null)
   }
 
+  const correctNumber = choices.findIndex((choice) => choice.id === correct) + 1
+  const verdict = value === null ? '' : value === correct ? 'Correct. ' : 'Not correct. '
+
   return (
     <Primitive.Root
+      {...props}
       aria-label={label}
       value={value}
-      onValueChange={onValueChange}
-      disabled={locked}
-      onKeyDownCapture={trackArrows}
-      className={cn('grid font-body', large ? 'gap-3' : 'gap-2', columnClasses[columns], className)}
+      // Locked answers stay focusable: disabling the one just chosen would lose the keyboard focus.
+      onValueChange={locked ? undefined : onValueChange}
+      disabled={disabled}
+      aria-readonly={correct !== undefined || undefined}
+      onKeyDownCapture={(event) => {
+        props.onKeyDownCapture?.(event)
+        trackArrows(event)
+      }}
+      className={cn(
+        'relative grid font-body',
+        large ? 'gap-3' : 'gap-2',
+        columnClasses[columns],
+        className,
+      )}
     >
       {choices.map((choice, position) => {
         const number = position + 1
@@ -147,7 +169,8 @@ export function ChoiceList({
                 locked
                   ? 'cursor-default'
                   : 'not-disabled:cursor-pointer not-disabled:hover:bg-tint/5',
-                chosen && 'border-accent-text bg-accent/12 not-disabled:hover:bg-accent/12',
+                chosen && 'border-accent-text bg-accent/12',
+                chosen && !locked && 'not-disabled:hover:bg-accent/12',
                 isCorrect && 'border-success-text bg-success/12',
                 isWrong && 'border-danger-text bg-danger/12',
                 isEliminated && 'cursor-not-allowed text-muted opacity-60',
@@ -193,6 +216,11 @@ export function ChoiceList({
           </div>
         )
       })}
+      <span role="status" className="sr-only">
+        {correct === undefined
+          ? null
+          : `${verdict}${value === correct ? '' : `The answer is choice ${correctNumber}.`}`}
+      </span>
     </Primitive.Root>
   )
 }

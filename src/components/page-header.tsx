@@ -1,21 +1,28 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
-export interface PageHeaderProps {
+export interface PageHeaderProps extends Omit<ComponentProps<'div'>, 'children' | 'title'> {
   title: ReactNode
   description?: ReactNode
   /** Short facts on the right, such as "3 drafts waiting". */
   meta?: ReactNode
   /** Buttons for the whole page. */
   actions?: ReactNode
-  className?: string
 }
 
 /** The title of a page in an app, as its only h1. */
-export function PageHeader({ title, description, meta, actions, className }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  meta,
+  actions,
+  className,
+  ...props
+}: PageHeaderProps) {
   return (
     <div
+      {...props}
       className={cn(
         'flex flex-wrap items-end justify-between gap-x-6 gap-y-3 font-body',
         className,

@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from 'react'
+import { type AriaAttributes, type ReactNode, useId } from 'react'
 
 import { cn } from '../lib/cn'
 
@@ -20,8 +20,12 @@ export const controlClasses = [
   'disabled:cursor-not-allowed disabled:text-meta',
 ].join(' ')
 
-/** Links a control to its label, hint and error. */
-export function useField({ hint, error }: Pick<FieldProps, 'hint' | 'error'>, idProp?: string) {
+/** Links a control to its label, hint and error. Keeps the links that the caller adds in `own`. */
+export function useField(
+  { hint, error }: Pick<FieldProps, 'hint' | 'error'>,
+  idProp?: string,
+  own: Pick<AriaAttributes, 'aria-describedby' | 'aria-invalid'> = {},
+) {
   const autoId = useId()
   const id = idProp ?? autoId
   const hintId = hint ? `${id}-hint` : undefined
@@ -32,10 +36,19 @@ export function useField({ hint, error }: Pick<FieldProps, 'hint' | 'error'>, id
     labelId: `${id}-label`,
     controlProps: {
       id,
-      'aria-describedby': [errorId, hintId].filter(Boolean).join(' ') || undefined,
-      'aria-invalid': error ? true : undefined,
+      'aria-describedby':
+        [errorId, hintId, own['aria-describedby']].filter(Boolean).join(' ') || undefined,
+      'aria-invalid': error ? true : own['aria-invalid'],
     },
   }
+}
+
+export function FieldError({ id, children }: { id: string | undefined; children: ReactNode }) {
+  return (
+    <span id={id} className="mt-2 block text-caption text-danger-text">
+      {children}
+    </span>
+  )
 }
 
 export function FieldFrame({
@@ -60,11 +73,7 @@ export function FieldFrame({
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={field.errorId} className="mt-2 mb-0 text-caption text-danger-text">
-          {error}
-        </p>
-      ) : null}
+      {error ? <FieldError id={field.errorId}>{error}</FieldError> : null}
       {hint ? (
         <p id={field.hintId} className="mt-2 mb-0 text-caption text-muted">
           {hint}

@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import { Glyph } from '../lib/glyph'
+import { overlayClasses } from './floating'
 import { IconButton } from './icon-button'
 
 export const Dialog = Primitive.Root
@@ -35,7 +36,7 @@ export function DialogContent({
 }: DialogContentProps) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in motion-reduce:animate-none!" />
+      <Primitive.Overlay className={overlayClasses} />
       <Primitive.Content
         // Radix warns when a dialog has neither a description nor this explicit opt-out.
         {...(description ? {} : { 'aria-describedby': undefined })}
@@ -44,7 +45,7 @@ export function DialogContent({
           'fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2',
           'max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg border border-border bg-surface p-6',
           'font-body text-small text-fg-2 shadow-dialog outline-none',
-          'data-[state=closed]:animate-exit data-[state=open]:animate-enter motion-reduce:animate-none!',
+          'motion-safe:data-[state=closed]:animate-exit motion-safe:data-[state=open]:animate-enter',
           className,
         )}
       >

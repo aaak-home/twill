@@ -1,14 +1,15 @@
+import type { ComponentProps } from 'react'
+
 import { Button } from '../components/button'
 import { cn } from '../lib/cn'
 
-export interface PracticeTimerProps {
+export interface PracticeTimerProps extends Omit<ComponentProps<'div'>, 'children' | 'hidden'> {
   /** Seconds left. Your app counts, so that a pause or a reload does not lose time. */
   seconds: number
   hidden: boolean
   onHiddenChange: (hidden: boolean) => void
   /** From this many seconds the timer warns and can no longer be hidden. Default 300. */
   alertAt?: number
-  className?: string
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -28,11 +29,12 @@ export function PracticeTimer({
   onHiddenChange,
   alertAt = 300,
   className,
+  ...props
 }: PracticeTimerProps) {
   const alert = seconds <= alertAt
   const minutes = Math.round(alertAt / 60)
   return (
-    <div className={cn('flex items-center gap-2 font-body text-caption', className)}>
+    <div {...props} className={cn('flex items-center gap-2 font-body text-caption', className)}>
       {alert || !hidden ? (
         <span
           role="timer"
